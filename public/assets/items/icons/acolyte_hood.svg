@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="clothGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#475569"/>
+      <stop offset="50%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#0f172a"/>
+    </linearGradient>
+    <linearGradient id="holyGlow" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#eab308"/>
+    </linearGradient>
+  </defs>
+  <!-- Background Badge -->
+  <circle cx="64" cy="64" r="58" fill="#18181b" stroke="#3f3f46" stroke-width="2"/>
+  <circle cx="64" cy="64" r="52" fill="#09090b" opacity="0.8"/>
+
+  <!-- Cowl Drape (Shoulders) -->
+  <path d="M30 84 C30 102 46 104 64 104 C82 104 98 102 98 84 L90 74 C78 80 50 80 38 74 Z" fill="url(#clothGrad)" stroke="#334155" stroke-width="2"/>
+
+  <!-- Hood Outer Dome -->
+  <path d="M36 78 C32 50 42 22 64 20 C86 22 96 50 92 78 C80 82 48 82 36 78 Z" fill="url(#clothGrad)" stroke="#334155" stroke-width="2"/>
+
+  <!-- Dark Face Cavity Void -->
+  <path d="M46 54 C46 42 54 36 64 36 C74 36 82 42 82 54 C82 72 74 76 64 76 C54 76 46 72 46 54 Z" fill="#020617"/>
+
+  <!-- Mysterious Holy Eyes Glow -->
+  <ellipse cx="56" cy="54" rx="3.5" ry="2" fill="url(#holyGlow)"/>
+  <ellipse cx="72" cy="54" rx="3.5" ry="2" fill="url(#holyGlow)"/>
+
+  <!-- Gold Embroidery Circlet / Rim -->
+  <path d="M40 38 C52 30 76 30 88 38" stroke="url(#holyGlow)" stroke-width="2" fill="none"/>
+</svg>

@@ -24,6 +24,7 @@ import {
   ArrowRight,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { ItemIcon } from "./item-icon"
 
 interface InventoryEquipmentModalProps {
   character: CharacterModel
@@ -190,9 +191,19 @@ export function InventoryEquipmentModal({
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <div className="w-7 h-7 rounded-lg bg-zinc-950/80 border border-zinc-800 flex items-center justify-center text-zinc-400">
-                          <SlotIcon className="w-3.5 h-3.5" />
-                        </div>
+                        {equippedItem?.definition ? (
+                          <ItemIcon
+                            itemId={equippedItem.definition.id}
+                            iconUrl={equippedItem.definition.iconUrl}
+                            iconName={equippedItem.definition.icon}
+                            className="w-8 h-8 rounded border border-zinc-700 bg-zinc-950 p-0.5 object-contain shrink-0"
+                            fallbackClassName="w-4 h-4 text-zinc-400"
+                          />
+                        ) : (
+                          <div className="w-8 h-8 rounded border border-zinc-800 bg-zinc-950/80 flex items-center justify-center text-zinc-500 shrink-0">
+                            <SlotIcon className="w-4 h-4" />
+                          </div>
+                        )}
                         <div>
                           <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 block leading-none">
                             {info.name}
@@ -304,21 +315,30 @@ export function InventoryEquipmentModal({
                       )}
                     >
                       <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className={cn("text-xs font-black", style.text)}>
-                              {def.name}
-                            </span>
-                            <span className="text-[9px] uppercase font-bold px-1.5 py-0.2 rounded bg-black/60 border border-zinc-800 text-zinc-400">
-                              {def.slot}
-                            </span>
-                            <span className="text-[9px] uppercase font-bold px-1.5 py-0.2 rounded bg-zinc-800 text-zinc-300">
-                              {def.rarity}
-                            </span>
+                        <div className="flex items-start gap-2.5">
+                          <ItemIcon
+                            itemId={def.id}
+                            iconUrl={def.iconUrl}
+                            iconName={def.icon}
+                            className="w-10 h-10 rounded border border-zinc-800 bg-zinc-950 p-1 object-contain shrink-0"
+                            fallbackClassName="w-5 h-5 text-zinc-400"
+                          />
+                          <div>
+                            <div className="flex items-center gap-2">
+                              <span className={cn("text-xs font-black", style.text)}>
+                                {def.name}
+                              </span>
+                              <span className="text-[9px] uppercase font-bold px-1.5 py-0.2 rounded bg-black/60 border border-zinc-800 text-zinc-400">
+                                {def.slot}
+                              </span>
+                              <span className="text-[9px] uppercase font-bold px-1.5 py-0.2 rounded bg-zinc-800 text-zinc-300">
+                                {def.rarity}
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-zinc-400 mt-0.5 line-clamp-1">
+                              {def.description}
+                            </p>
                           </div>
-                          <p className="text-[11px] text-zinc-400 mt-0.5 line-clamp-1">
-                            {def.description}
-                          </p>
                         </div>
 
                         {isCurrentlyEquipped ? (

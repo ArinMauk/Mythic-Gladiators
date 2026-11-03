@@ -17,6 +17,7 @@ import {
   Sun,
   Sparkles,
 } from "lucide-react";
+import { CharacterModelRenderer } from "./character-model-renderer";
 
 interface Arena3DCanvasProps {
   simulation: CombatSimulation;
@@ -274,32 +275,14 @@ function ActorMesh({ actor, isTargeted, onSelect }: ActorMeshProps) {
         </mesh>
       )}
 
-      {/* Main Body */}
+      {/* Main Character Body (Model or Fallback) */}
       <group ref={meshRef}>
-        <mesh position={[0, sizeMultiplier * 1.0, 0]} onClick={onSelect}>
-          <capsuleGeometry args={[sizeMultiplier * 0.4, sizeMultiplier * 1.2, 8, 16]} />
-          <meshStandardMaterial color={color} roughness={0.3} metalness={0.1} />
-        </mesh>
-        
-        {/* Face indicator (so we know where it's looking) */}
-        <mesh position={[0, sizeMultiplier * 1.6, sizeMultiplier * 0.35]} onClick={onSelect}>
-          <boxGeometry args={[sizeMultiplier * 0.2, sizeMultiplier * 0.1, sizeMultiplier * 0.2]} />
-          <meshBasicMaterial color="#ffffff" />
-        </mesh>
-
-        {/* Evil eyes for boss */}
-        {actor.class === "boss" && (
-          <>
-            <mesh position={[-0.2, 1.7, 0.5]} onClick={onSelect}>
-              <sphereGeometry args={[0.07, 8, 8]} />
-              <meshBasicMaterial color="#ef4444" />
-            </mesh>
-            <mesh position={[0.2, 1.7, 0.5]} onClick={onSelect}>
-              <sphereGeometry args={[0.07, 8, 8]} />
-              <meshBasicMaterial color="#ef4444" />
-            </mesh>
-          </>
-        )}
+        <CharacterModelRenderer
+          actor={actor}
+          bodyVariant={actor.bodyVariant}
+          sizeMultiplier={sizeMultiplier}
+          onClick={onSelect}
+        />
       </group>
 
       {/* Nameplate, Healthbar, Castbar Floating above head */}

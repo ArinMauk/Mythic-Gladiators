@@ -9,7 +9,10 @@ import {
 
 const itemMap = new Map<string, ItemDefinition>()
 for (const item of itemsData as ItemDefinition[]) {
-  itemMap.set(item.id, item)
+  itemMap.set(item.id, {
+    ...item,
+    iconUrl: `/assets/items/icons/${item.id}.svg`,
+  })
 }
 
 export class ItemService {
@@ -19,6 +22,11 @@ export class ItemService {
 
   static getDefinition(itemId: string): ItemDefinition | null {
     return itemMap.get(itemId) || null
+  }
+
+  static getItemIconUrl(itemId: string): string | null {
+    const def = this.getDefinition(itemId)
+    return def ? def.iconUrl || `/assets/items/icons/${def.id}.svg` : null
   }
 
   static resolveInventory(inventory: InventoryItem[] = []): ResolvedInventoryItem[] {

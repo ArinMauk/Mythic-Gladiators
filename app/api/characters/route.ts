@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json()
-    const { name, class: charClass } = body
+    const { name, class: charClass, bodyVariant } = body
 
     if (!name || typeof name !== "string" || name.trim().length < 2) {
       return NextResponse.json(
@@ -52,10 +52,20 @@ export async function POST(req: NextRequest) {
       )
     }
 
+    if (bodyVariant !== undefined && bodyVariant !== "male" && bodyVariant !== "female") {
+      return NextResponse.json(
+        { error: "Invalid body variant. Must be 'male' or 'female'" },
+        { status: 400 }
+      )
+    }
+
+    const validatedBodyVariant = bodyVariant === "female" ? "female" : "male"
+
     const character = charRepo.createCharacter({
       userId: user.id,
       name: name.trim(),
       class: charClass,
+      bodyVariant: validatedBodyVariant,
     })
 
     return NextResponse.json({ character }, { status: 201 })

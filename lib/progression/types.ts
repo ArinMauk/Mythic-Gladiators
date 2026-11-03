@@ -1,4 +1,5 @@
 import { LevelId } from "./config"
+import { CharacterCosmetics } from "@/lib/cosmetics/types"
 
 export type GameClass =
   | "warrior"
@@ -22,7 +23,7 @@ export interface CharacterModel {
   selectedTalents: string[]
   inventory: any[]
   equipment: Record<string, any>
-  cosmetics: Record<string, any>
+  cosmetics: CharacterCosmetics
   createdAt: number
   updatedAt: number
 }

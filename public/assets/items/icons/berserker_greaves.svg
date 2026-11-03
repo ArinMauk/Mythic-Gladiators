@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="spikeIron" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#94a3b8"/>
+      <stop offset="50%" stop-color="#475569"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="bloodGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ef4444"/>
+      <stop offset="100%" stop-color="#7f1d1d"/>
+    </linearGradient>
+  </defs>
+  <!-- Background Badge -->
+  <circle cx="64" cy="64" r="58" fill="#18181b" stroke="#3f3f46" stroke-width="2"/>
+  <circle cx="64" cy="64" r="52" fill="#09090b" opacity="0.8"/>
+
+  <!-- Left Shin Guard Plate -->
+  <g transform="translate(-14, 0)">
+    <path d="M52 26 C58 24 68 24 74 26 L78 94 C70 98 56 98 48 94 Z" fill="url(#spikeIron)" stroke="#0f172a" stroke-width="2"/>
+    <!-- Knee Guard Catcher (Spike) -->
+    <polygon points="63,14 70,28 56,28" fill="url(#bloodGlow)" stroke="#450a0a" stroke-width="1.5"/>
+    <!-- Ridge Spikes -->
+    <polygon points="63,40 68,48 58,48" fill="#e2e8f0" stroke="#334155" stroke-width="1"/>
+    <polygon points="63,60 68,68 58,68" fill="#e2e8f0" stroke="#334155" stroke-width="1"/>
+    <polygon points="63,80 68,88 58,88" fill="#e2e8f0" stroke="#334155" stroke-width="1"/>
+  </g>
+
+  <!-- Right Shin Guard Plate -->
+  <g transform="translate(16, 4)">
+    <path d="M52 26 C58 24 68 24 74 26 L78 94 C70 98 56 98 48 94 Z" fill="url(#spikeIron)" stroke="#0f172a" stroke-width="2"/>
+    <!-- Knee Guard Catcher (Spike) -->
+    <polygon points="63,14 70,28 56,28" fill="url(#bloodGlow)" stroke="#450a0a" stroke-width="1.5"/>
+    <!-- Ridge Spikes -->
+    <polygon points="63,40 68,48 58,48" fill="#e2e8f0" stroke="#334155" stroke-width="1"/>
+    <polygon points="63,60 68,68 58,68" fill="#e2e8f0" stroke="#334155" stroke-width="1"/>
+    <polygon points="63,80 68,88 58,88" fill="#e2e8f0" stroke="#334155" stroke-width="1"/>
+  </g>
+</svg>

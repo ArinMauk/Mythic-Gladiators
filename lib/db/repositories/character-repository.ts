@@ -3,6 +3,7 @@ import { Database } from "better-sqlite3"
 import { getDb } from "../db"
 import { CharacterModel, GameClass } from "@/lib/progression/types"
 import { PROGRESSION_CONFIG } from "@/lib/progression/config"
+import { normalizeCosmetics, BodyVariant } from "@/lib/cosmetics/types"
 
 interface RawCharacterRow {
   id: string
@@ -34,7 +35,7 @@ function mapRowToCharacter(row: RawCharacterRow): CharacterModel {
     selectedTalents: JSON.parse(row.selected_talents || "[]"),
     inventory: JSON.parse(row.inventory || "[]"),
     equipment: JSON.parse(row.equipment || "{}"),
-    cosmetics: JSON.parse(row.cosmetics || "{}"),
+    cosmetics: normalizeCosmetics(JSON.parse(row.cosmetics || "{}")),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   }
@@ -55,10 +56,12 @@ export class CharacterRepository {
     userId: string
     name: string
     class: GameClass
+    bodyVariant?: BodyVariant
   }): CharacterModel {
     const id = crypto.randomUUID()
     const now = Date.now()
     const initialTalentPoints = 0
+    const cosmetics = normalizeCosmetics({ bodyVariant: params.bodyVariant })
 
     const stmt = this.db.prepare(`
       INSERT INTO characters (
@@ -80,7 +83,7 @@ export class CharacterRepository {
       JSON.stringify([]),
       JSON.stringify([]),
       JSON.stringify({}),
-      JSON.stringify({}),
+      JSON.stringify(cosmetics),
       now,
       now
     )

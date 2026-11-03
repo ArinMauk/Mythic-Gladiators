@@ -107,6 +107,7 @@ We implemented sophisticated automated AI logic to mimic standard WoW PvE mechan
 ## 5. Persistent Character Progression Architecture
 
 For detailed architectural flowcharts, database schemas, and domain service designs regarding accounts, gladiator persistence, and post-match progression rewards, see:
+* **[Character Visuals & Equipment Artwork Blueprint (Wiki)](./wiki/character-visuals.md)**
 * **[Persistent Character Progression & Economy System (Wiki)](./wiki/character-progression.md)**
 * **[Combat System Blueprint (Master Reference)](./wiki/combat-system.md)**
 * **[Multiplayer Waiting Lobby & WebRTC Sync Design](./wiki/multiplayer-lobby.md)**

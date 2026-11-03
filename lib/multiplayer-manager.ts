@@ -13,6 +13,7 @@ export class MultiplayerManager {
   roomId: string;
   myUsername: string;
   myClass: string;
+  myBodyVariant: "male" | "female" = "male";
   selectedTalents: string[];
   cheats: any;
   PeerClass: any = null;
@@ -31,13 +32,15 @@ export class MultiplayerManager {
     selectedTalents: string[],
     cheats: any,
     PeerClass: any,
-    onStatusChange: (status: string) => void
+    onStatusChange: (status: string) => void,
+    myBodyVariant: "male" | "female" = "male"
   ) {
     this.simulation = simulation;
     this.isHost = isHost;
     this.roomId = roomId;
     this.myUsername = myUsername;
     this.myClass = myClass;
+    this.myBodyVariant = myBodyVariant;
     this.selectedTalents = selectedTalents;
     this.cheats = cheats;
     this.PeerClass = PeerClass;
@@ -126,6 +129,7 @@ export class MultiplayerManager {
           type: "CLIENT_JOIN",
           username: this.myUsername,
           class: this.myClass,
+          bodyVariant: this.myBodyVariant,
           talents: this.selectedTalents,
           cheats: this.cheats,
         });
@@ -187,6 +191,7 @@ export class MultiplayerManager {
         conn.lobbyData = {
           username: data.username,
           class: data.class,
+          bodyVariant: data.bodyVariant || "male",
           talents: data.talents,
           cheats: data.cheats
         };
@@ -223,7 +228,8 @@ export class MultiplayerManager {
           finalFaction,
           role,
           spawnPos,
-          false
+          false,
+          data.bodyVariant || "male"
         );
 
         // Apply cheats if sent
@@ -630,12 +636,19 @@ export class MultiplayerManager {
 
   broadcastLobbyPlayers() {
     const list: LobbyPlayer[] = [
-      { peerId: "host", username: this.myUsername, class: this.myClass, isHost: true },
+      {
+        peerId: "host",
+        username: this.myUsername,
+        class: this.myClass,
+        isHost: true,
+        bodyVariant: this.myBodyVariant,
+      },
       ...this.connections.map(c => ({
         peerId: c.peer,
         username: c.lobbyData?.username || "Guest",
         class: c.lobbyData?.class || "warrior",
-        isHost: false
+        isHost: false,
+        bodyVariant: c.lobbyData?.bodyVariant || "male",
       }))
     ];
     this.connections.forEach(conn => {

@@ -52,4 +52,5 @@ export interface LobbyPlayer {
   username: string;
   class: string;
   isHost: boolean;
+  bodyVariant?: "male" | "female";
 }

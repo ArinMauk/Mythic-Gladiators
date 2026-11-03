@@ -18,6 +18,7 @@ import {
   Zap,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { ItemIcon } from "./item-icon"
 
 interface ShopModalProps {
   character: CharacterModel
@@ -173,23 +174,32 @@ export function ShopModal({ character, isOpen, onClose }: ShopModalProps) {
                     style.border
                   )}
                 >
-                  <div className="space-y-1">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <span className={cn("text-xs font-black", style.text)}>
-                          {def.name}
-                        </span>
-                        <span className="text-[9px] uppercase font-bold px-1.5 py-0.2 rounded bg-black/60 border border-zinc-800 text-zinc-400">
-                          {def.slot}
+                  <div className="flex items-start gap-2.5">
+                    <ItemIcon
+                      itemId={def.id}
+                      iconUrl={def.iconUrl}
+                      iconName={def.icon}
+                      className="w-10 h-10 rounded border border-zinc-800 bg-zinc-950 p-1 object-contain shrink-0"
+                      fallbackClassName="w-5 h-5 text-zinc-400"
+                    />
+                    <div className="space-y-1 flex-1">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <span className={cn("text-xs font-black", style.text)}>
+                            {def.name}
+                          </span>
+                          <span className="text-[9px] uppercase font-bold px-1.5 py-0.2 rounded bg-black/60 border border-zinc-800 text-zinc-400">
+                            {def.slot}
+                          </span>
+                        </div>
+                        <span className="text-[9px] uppercase font-bold px-1.5 py-0.2 rounded bg-zinc-800 text-zinc-300">
+                          {def.rarity}
                         </span>
                       </div>
-                      <span className="text-[9px] uppercase font-bold px-1.5 py-0.2 rounded bg-zinc-800 text-zinc-300">
-                        {def.rarity}
-                      </span>
+                      <p className="text-[11px] text-zinc-400 line-clamp-2">
+                        {def.description}
+                      </p>
                     </div>
-                    <p className="text-[11px] text-zinc-400 line-clamp-2">
-                      {def.description}
-                    </p>
                   </div>
 
                   <div className="text-[10px] font-mono text-zinc-400 bg-black/40 p-1.5 rounded border border-zinc-800/80">

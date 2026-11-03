@@ -40,6 +40,7 @@ export interface ItemDefinition {
   buyPrice: number
   sellPrice: number
   icon: string
+  iconUrl?: string
   visual?: ItemVisual
 }
 

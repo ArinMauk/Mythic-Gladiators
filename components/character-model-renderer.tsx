@@ -4,6 +4,7 @@ import React, { useRef, useEffect, useState, useMemo, Component } from "react"
 import { useFrame } from "@react-three/fiber"
 import { useGLTF, useAnimations } from "@react-three/drei"
 import * as THREE from "three"
+import * as SkeletonUtils from "three/examples/jsm/utils/SkeletonUtils.js"
 import { Actor } from "@/lib/combat/actor"
 import { BodyVariant, CharacterVisualDefinition } from "@/lib/cosmetics/types"
 import { resolveCharacterVisual } from "@/lib/cosmetics/class-visuals"
@@ -162,27 +163,77 @@ function GlbCharacterModel({
   const group = useRef<THREE.Group>(null)
   const gltf = useGLTF(visual.modelPath)
 
+  // Use SkeletonUtils.clone to correctly rebind SkinnedMesh and bones
   const clonedScene = useMemo(() => {
     if (!gltf.scene) return null
-    return gltf.scene.clone(true)
+    return SkeletonUtils.clone(gltf.scene)
   }, [gltf.scene])
 
-  const { actions, names } = useAnimations(gltf.animations || [], group)
+  // Sanitize animation clips: strip horizontal root-motion X/Z translations from Root/Hips
+  const sanitizedClips = useMemo(() => {
+    if (!gltf.animations) return []
+    return gltf.animations.map((clip) => {
+      const clonedClip = clip.clone()
+      clonedClip.tracks.forEach((track) => {
+        const lowerName = track.name.toLowerCase()
+        if (
+          track.name.endsWith(".position") &&
+          (lowerName.includes("root") || lowerName.includes("hip") || lowerName.includes("armature"))
+        ) {
+          // Zero out X and Z components in translation keyframes to eliminate root motion
+          for (let i = 0; i < track.values.length; i += 3) {
+            track.values[i] = 0 // Lock horizontal X
+            // track.values[i + 1] preserved (vertical Y bobbing)
+            track.values[i + 2] = 0 // Lock horizontal Z
+          }
+        }
+      })
+      return clonedClip
+    })
+  }, [gltf.animations])
+
+  const { actions, names } = useAnimations(sanitizedClips, group)
 
   // Manage crossfading animation clips matching actor.animState
   useEffect(() => {
     if (!actions || names.length === 0) return
 
-    const targetClipName = visual.animationMap[actor.animState] || visual.animationMap.idle
-    let actionToPlay = actions[targetClipName]
+    const targetKey = actor.animState || "idle"
+    let actionToPlay: THREE.AnimationAction | null = null
 
-    // Fallback to case-insensitive or first available action
-    if (!actionToPlay) {
-      const match = names.find((n) => n.toLowerCase() === targetClipName.toLowerCase())
-      if (match) actionToPlay = actions[match]
+    // Helper to find action matching any alias
+    const findAction = (aliases: string[]) => {
+      for (const alias of aliases) {
+        if (actions[alias]) return actions[alias]
+        const match = names.find(
+          (n) => n.toLowerCase().replace(/[\s_-]/g, "") === alias.toLowerCase().replace(/[\s_-]/g, "")
+        )
+        if (match && actions[match]) return actions[match]
+      }
+      return null
     }
-    if (!actionToPlay && names.length > 0) {
-      actionToPlay = actions[names[0]]
+
+    if (targetKey === "run" || targetKey === "walk") {
+      actionToPlay = findAction(["Run", "Walk", "run", "walk"])
+    } else if (targetKey === "idle") {
+      actionToPlay = findAction(["Idle", "idle"])
+    } else if (targetKey === "cast") {
+      actionToPlay = findAction(["Cast", "cast", "Spellcast"])
+    } else if (targetKey === "attack_melee") {
+      actionToPlay = findAction(["Melee Attack", "Attack_Melee", "Attack", "attack"])
+    } else if (targetKey === "die") {
+      actionToPlay = findAction(["Death", "Die", "death", "die"])
+    } else if (targetKey === "get_hit") {
+      actionToPlay = findAction(["Hit Reaction", "Get_Hit", "Hit", "hit"])
+    }
+
+    if (!actionToPlay) {
+      const mapped = visual.animationMap[targetKey]
+      if (mapped && actions[mapped]) {
+        actionToPlay = actions[mapped]
+      } else {
+        actionToPlay = findAction(["Idle", "idle"]) || (names.length > 0 ? actions[names[0]] : null)
+      }
     }
 
     if (actionToPlay) {

@@ -227,8 +227,10 @@ function ActorMesh({ actor, isTargeted, onSelect }: ActorMeshProps) {
       
       // Death rotation
       if (actor.health <= 0) {
-        meshRef.current.rotation.z = Math.PI / 2;
-        meshRef.current.position.y = -0.4;
+        if (actor.class === "boss") {
+          meshRef.current.rotation.z = Math.PI / 2;
+          meshRef.current.position.y = -0.4;
+        }
         return;
       }
 
@@ -238,25 +240,27 @@ function ActorMesh({ actor, isTargeted, onSelect }: ActorMeshProps) {
       // Yaw rotation
       meshRef.current.rotation.y = actor.yaw || 0;
 
-      // Movement bobs
-      if (actor.velocity && actor.velocity.lengthSq() > 0.05) {
-        const bob = Math.sin(state.clock.getElapsedTime() * 12) * 0.15;
-        meshRef.current.position.y = Math.abs(bob);
-        // Lean forward slightly
-        meshRef.current.rotation.x = 0.15;
+      // Procedural movement animations for boss (rigged characters handle animation via skeleton)
+      if (actor.class === "boss") {
+        if (actor.velocity && actor.velocity.lengthSq() > 0.05) {
+          const bob = Math.sin(state.clock.getElapsedTime() * 12) * 0.15;
+          meshRef.current.position.y = Math.abs(bob);
+          meshRef.current.rotation.x = 0.15;
+        } else {
+          meshRef.current.rotation.x = 0;
+        }
+
+        // Hit animation tilt
+        if (actor.animState === "get_hit") {
+          meshRef.current.rotation.x = -0.3;
+        }
+
+        // Casting raise animation
+        if (actor.isCasting) {
+          meshRef.current.rotation.z = Math.sin(state.clock.getElapsedTime() * 15) * 0.05;
+        }
       } else {
         meshRef.current.rotation.x = 0;
-      }
-
-      // Hit animation tilt
-      if (actor.animState === "get_hit") {
-        meshRef.current.rotation.x = -0.3;
-      }
-
-      // Casting raise animation
-      if (actor.isCasting) {
-        // gentle wobble
-        meshRef.current.rotation.z = Math.sin(state.clock.getElapsedTime() * 15) * 0.05;
       }
     } catch (err) {
       console.error("Error animating ActorMesh:", err);

@@ -7,13 +7,13 @@ import {
 
 const defaultAnimationMap: AnimationClipMapping = {
   idle: "Idle",
-  walk: "Walk",
+  walk: "Run",
   run: "Run",
   jump: "Jump",
-  attack_melee: "Attack_Melee",
+  attack_melee: "Melee Attack",
   cast: "Cast",
-  get_hit: "Get_Hit",
-  die: "Die",
+  get_hit: "Hit Reaction",
+  die: "Death",
 }
 
 const classColors: Record<GameClass, { primary: string; fallback: string }> = {
@@ -51,7 +51,7 @@ for (const cls of ALL_CLASSES) {
       class: cls,
       bodyVariant: variant,
       modelPath: `/assets/characters/${cls}/${variant}.glb`,
-      scale: variant === "female" ? 0.95 : 1.0,
+      scale: variant === "female" ? 0.52 : 0.56,
       yOffset: 0,
       rotationY: 0,
       sourceAssetId: `quaternius-fantasy-${cls}-${variant}`,

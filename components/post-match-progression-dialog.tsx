@@ -17,6 +17,7 @@ import {
   Zap,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { ItemIcon } from "./item-icon"
 
 interface PostMatchProgressionDialogProps {
   reward: ProgressionRewardResult | null
@@ -218,21 +219,30 @@ export function PostMatchProgressionDialog({
                     <div
                       key={`${item.id}-${idx}`}
                       className={cn(
-                        "p-2.5 rounded-lg border flex flex-col justify-between text-left",
+                        "p-2.5 rounded-lg border flex items-center gap-2.5 text-left",
                         rarityStyle
                       )}
                     >
-                      <div className="flex items-start justify-between gap-1">
-                        <span className="text-xs font-black truncate">{item.name}</span>
-                        <span className="text-[9px] uppercase font-bold px-1.5 py-0.2 rounded bg-black/40">
-                          {item.slot || "gear"}
-                        </span>
+                      <ItemIcon
+                        itemId={item.id}
+                        iconUrl={item.iconUrl}
+                        iconName={item.icon}
+                        className="w-9 h-9 rounded border border-zinc-800 bg-zinc-950 p-0.5 object-contain shrink-0"
+                        fallbackClassName="w-4 h-4 text-zinc-400"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-start justify-between gap-1">
+                          <span className="text-xs font-black truncate">{item.name}</span>
+                          <span className="text-[9px] uppercase font-bold px-1.5 py-0.2 rounded bg-black/40">
+                            {item.slot || "gear"}
+                          </span>
+                        </div>
+                        {statsSummary && (
+                          <span className="text-[10px] font-mono text-zinc-400 truncate block mt-0.5">
+                            {statsSummary}
+                          </span>
+                        )}
                       </div>
-                      {statsSummary && (
-                        <span className="text-[10px] font-mono text-zinc-400 mt-1">
-                          {statsSummary}
-                        </span>
-                      )}
                     </div>
                   )
                 })}

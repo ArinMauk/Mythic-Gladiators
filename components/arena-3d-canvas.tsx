@@ -17,6 +17,7 @@ import {
   Sun,
   Sparkles,
 } from "lucide-react";
+import { CharacterModelRenderer } from "./character-model-renderer";
 
 interface Arena3DCanvasProps {
   simulation: CombatSimulation;
@@ -226,8 +227,10 @@ function ActorMesh({ actor, isTargeted, onSelect }: ActorMeshProps) {
       
       // Death rotation
       if (actor.health <= 0) {
-        meshRef.current.rotation.z = Math.PI / 2;
-        meshRef.current.position.y = -0.4;
+        if (actor.class === "boss") {
+          meshRef.current.rotation.z = Math.PI / 2;
+          meshRef.current.position.y = -0.4;
+        }
         return;
       }
 
@@ -237,25 +240,27 @@ function ActorMesh({ actor, isTargeted, onSelect }: ActorMeshProps) {
       // Yaw rotation
       meshRef.current.rotation.y = actor.yaw || 0;
 
-      // Movement bobs
-      if (actor.velocity && actor.velocity.lengthSq() > 0.05) {
-        const bob = Math.sin(state.clock.getElapsedTime() * 12) * 0.15;
-        meshRef.current.position.y = Math.abs(bob);
-        // Lean forward slightly
-        meshRef.current.rotation.x = 0.15;
+      // Procedural movement animations for boss (rigged characters handle animation via skeleton)
+      if (actor.class === "boss") {
+        if (actor.velocity && actor.velocity.lengthSq() > 0.05) {
+          const bob = Math.sin(state.clock.getElapsedTime() * 12) * 0.15;
+          meshRef.current.position.y = Math.abs(bob);
+          meshRef.current.rotation.x = 0.15;
+        } else {
+          meshRef.current.rotation.x = 0;
+        }
+
+        // Hit animation tilt
+        if (actor.animState === "get_hit") {
+          meshRef.current.rotation.x = -0.3;
+        }
+
+        // Casting raise animation
+        if (actor.isCasting) {
+          meshRef.current.rotation.z = Math.sin(state.clock.getElapsedTime() * 15) * 0.05;
+        }
       } else {
         meshRef.current.rotation.x = 0;
-      }
-
-      // Hit animation tilt
-      if (actor.animState === "get_hit") {
-        meshRef.current.rotation.x = -0.3;
-      }
-
-      // Casting raise animation
-      if (actor.isCasting) {
-        // gentle wobble
-        meshRef.current.rotation.z = Math.sin(state.clock.getElapsedTime() * 15) * 0.05;
       }
     } catch (err) {
       console.error("Error animating ActorMesh:", err);
@@ -274,32 +279,14 @@ function ActorMesh({ actor, isTargeted, onSelect }: ActorMeshProps) {
         </mesh>
       )}
 
-      {/* Main Body */}
+      {/* Main Character Body (Model or Fallback) */}
       <group ref={meshRef}>
-        <mesh position={[0, sizeMultiplier * 1.0, 0]} onClick={onSelect}>
-          <capsuleGeometry args={[sizeMultiplier * 0.4, sizeMultiplier * 1.2, 8, 16]} />
-          <meshStandardMaterial color={color} roughness={0.3} metalness={0.1} />
-        </mesh>
-        
-        {/* Face indicator (so we know where it's looking) */}
-        <mesh position={[0, sizeMultiplier * 1.6, sizeMultiplier * 0.35]} onClick={onSelect}>
-          <boxGeometry args={[sizeMultiplier * 0.2, sizeMultiplier * 0.1, sizeMultiplier * 0.2]} />
-          <meshBasicMaterial color="#ffffff" />
-        </mesh>
-
-        {/* Evil eyes for boss */}
-        {actor.class === "boss" && (
-          <>
-            <mesh position={[-0.2, 1.7, 0.5]} onClick={onSelect}>
-              <sphereGeometry args={[0.07, 8, 8]} />
-              <meshBasicMaterial color="#ef4444" />
-            </mesh>
-            <mesh position={[0.2, 1.7, 0.5]} onClick={onSelect}>
-              <sphereGeometry args={[0.07, 8, 8]} />
-              <meshBasicMaterial color="#ef4444" />
-            </mesh>
-          </>
-        )}
+        <CharacterModelRenderer
+          actor={actor}
+          bodyVariant={actor.bodyVariant}
+          sizeMultiplier={sizeMultiplier}
+          onClick={onSelect}
+        />
       </group>
 
       {/* Nameplate, Healthbar, Castbar Floating above head */}

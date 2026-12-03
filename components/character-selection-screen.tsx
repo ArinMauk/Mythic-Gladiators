@@ -3,6 +3,7 @@
 import React, { useState } from "react"
 import { useGame } from "@/lib/game-context"
 import { CharacterModel, GameClass } from "@/lib/progression/types"
+import { BodyVariant } from "@/lib/cosmetics/types"
 import { getXpRequiredForNextLevel, isMaxLevel } from "@/lib/progression/config"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -63,6 +64,7 @@ export function CharacterSelectionScreen({
   const [isCreating, setIsCreating] = useState(false)
   const [newCharName, setNewCharName] = useState("")
   const [newCharClass, setNewCharClass] = useState<GameClass>("warrior")
+  const [newCharBodyVariant, setNewCharBodyVariant] = useState<BodyVariant>("male")
   const [creationError, setCreationError] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [deletingId, setDeletingId] = useState<string | null>(null)
@@ -86,6 +88,7 @@ export function CharacterSelectionScreen({
         body: JSON.stringify({
           name: newCharName.trim(),
           class: newCharClass,
+          bodyVariant: newCharBodyVariant,
         }),
       })
 
@@ -247,6 +250,36 @@ export function CharacterSelectionScreen({
                     </div>
                   </div>
 
+                  <div className="space-y-1.5">
+                    <Label className="text-xs font-bold text-zinc-300">Choose Body Variant</Label>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setNewCharBodyVariant("male")}
+                        className={cn(
+                          "py-2 px-3 rounded-lg border text-xs font-bold uppercase tracking-wider transition-all",
+                          newCharBodyVariant === "male"
+                            ? "border-primary bg-primary/20 text-foreground shadow-sm shadow-primary/20"
+                            : "border-zinc-800 bg-zinc-900/60 text-zinc-400 hover:border-zinc-700"
+                        )}
+                      >
+                        Male Gladiator
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setNewCharBodyVariant("female")}
+                        className={cn(
+                          "py-2 px-3 rounded-lg border text-xs font-bold uppercase tracking-wider transition-all",
+                          newCharBodyVariant === "female"
+                            ? "border-primary bg-primary/20 text-foreground shadow-sm shadow-primary/20"
+                            : "border-zinc-800 bg-zinc-900/60 text-zinc-400 hover:border-zinc-700"
+                        )}
+                      >
+                        Female Gladiator
+                      </button>
+                    </div>
+                  </div>
+
                   {creationError && (
                     <p className="text-destructive text-xs font-bold text-center">{creationError}</p>
                   )}
@@ -336,6 +369,9 @@ export function CharacterSelectionScreen({
                               </h3>
                               <span className="text-[11px] font-extrabold uppercase px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 border border-zinc-700">
                                 {meta.name}
+                              </span>
+                              <span className="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-zinc-900 text-zinc-400 border border-zinc-800">
+                                {char.cosmetics?.bodyVariant || "male"}
                               </span>
                             </div>
                             <p className="text-xs text-zinc-400 font-semibold">

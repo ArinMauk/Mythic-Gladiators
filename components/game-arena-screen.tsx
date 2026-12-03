@@ -98,9 +98,17 @@ export function GameArenaScreen({ onBack }: GameArenaScreenProps) {
     refreshCharacters,
   } = useGame()
   
+  const userBodyVariant = activeCharacter?.cosmetics?.bodyVariant || "male";
+
   const [matchStarted, setMatchStarted] = useState(!isMultiplayer)
   const [lobbyPlayers, setLobbyPlayers] = useState<any[]>([
-    { peerId: isHost ? "host" : "client", username, class: selectedClass || "warrior", isHost }
+    {
+      peerId: isHost ? "host" : "client",
+      username,
+      class: selectedClass || "warrior",
+      isHost,
+      bodyVariant: userBodyVariant,
+    }
   ])
   const simRef = useRef<CombatSimulation | null>(null)
   const [matchId] = useState(() => (typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `match-${Date.now()}-${Math.random()}`))
@@ -116,7 +124,7 @@ export function GameArenaScreen({ onBack }: GameArenaScreenProps) {
     setSelectedLevel(level);
 
     // Create the final clean CombatSimulation with the chosen level
-    const sim = new CombatSimulation(username, selectedClass || "warrior", level);
+    const sim = new CombatSimulation(username, selectedClass || "warrior", level, userBodyVariant);
     applyTalentsToActor(sim.playerActor, selectedTalents);
     if (activeCharacter && !isQuickplay) {
       const eqStats = EquipmentService.calculateEquipmentStats(
@@ -153,7 +161,8 @@ export function GameArenaScreen({ onBack }: GameArenaScreenProps) {
           "player", // same player faction
           role,
           spawnPos,
-          false
+          false,
+          lp.bodyVariant || "male"
         );
         sim.actors.push(peerActor);
         console.log(`=== [Lobby] Spawning connected gladiator actor: ${lp.username} as ${id} ===`);
@@ -172,7 +181,12 @@ export function GameArenaScreen({ onBack }: GameArenaScreenProps) {
   if (!simRef.current) {
     console.log("=== [GameArenaScreen] Instantiating CombatSimulation ===", { username, selectedClass, selectedLevel });
     try {
-      const sim = new CombatSimulation(username, selectedClass || "warrior", selectedLevel || "level-1")
+      const sim = new CombatSimulation(
+        username,
+        selectedClass || "warrior",
+        selectedLevel || "level-1",
+        userBodyVariant
+      )
       console.log("=== [GameArenaScreen] Applying talents to player actor ===", selectedTalents);
       applyTalentsToActor(sim.playerActor, selectedTalents)
       if (activeCharacter && !isQuickplay) {
@@ -288,7 +302,8 @@ export function GameArenaScreen({ onBack }: GameArenaScreenProps) {
       selectedTalents,
       cheats,
       PeerClass,
-      (status: string) => setNetworkStatus(status)
+      (status: string) => setNetworkStatus(status),
+      userBodyVariant
     )
 
     manager.onLevelChange = (level) => {

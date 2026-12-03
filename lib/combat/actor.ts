@@ -45,6 +45,7 @@ export class Actor {
   animState: "idle" | "walk" | "run" | "jump" | "attack_melee" | "cast" | "get_hit" | "die" = "idle";
   threatMap: Map<string, number> = new Map(); // tracks player threat (threat on boss)
   isUser: boolean = false;
+  bodyVariant: "male" | "female" = "male";
 
   // Track state duration for animations
   animTimer: number = 0;
@@ -56,7 +57,8 @@ export class Actor {
     faction: Faction,
     role: Role,
     initialPos: THREE.Vector3,
-    isUser: boolean = false
+    isUser: boolean = false,
+    bodyVariant: "male" | "female" = "male"
   ) {
     this.id = id;
     this.name = name;
@@ -65,6 +67,7 @@ export class Actor {
     this.role = role;
     this.position = initialPos.clone();
     this.isUser = isUser;
+    this.bodyVariant = bodyVariant;
 
     // Set stats and max health/resource based on class data
     const classKey = cls.toLowerCase();

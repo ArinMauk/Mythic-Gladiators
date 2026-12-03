@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="leatherGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#8d6e63"/>
+      <stop offset="50%" stop-color="#5d4037"/>
+      <stop offset="100%" stop-color="#3e2723"/>
+    </linearGradient>
+    <linearGradient id="ironToe" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#90a4ae"/>
+      <stop offset="100%" stop-color="#455a64"/>
+    </linearGradient>
+  </defs>
+  <!-- Background Badge -->
+  <circle cx="64" cy="64" r="58" fill="#18181b" stroke="#3f3f46" stroke-width="2"/>
+  <circle cx="64" cy="64" r="52" fill="#09090b" opacity="0.8"/>
+
+  <!-- Left Boot (Behind) -->
+  <g transform="translate(18, 4) scale(0.85)">
+    <!-- Shaft -->
+    <path d="M46 36 L64 36 L62 76 L78 76 C86 76 92 84 92 90 L90 98 L36 98 L36 86 C36 78 44 76 46 76 Z" fill="#4e342e" stroke="#271c19" stroke-width="2"/>
+  </g>
+
+  <!-- Right Boot (Foreground) -->
+  <g transform="translate(14, 10)">
+    <!-- Leather Cuff / Shaft -->
+    <path d="M40 28 L64 28 C64 45 62 66 62 74 L84 76 C94 77 98 84 98 90 L98 96 L28 96 L28 84 C28 74 38 72 40 70 Z" fill="url(#leatherGrad)" stroke="#271c19" stroke-width="2.5"/>
+
+    <!-- Sole (Tread) -->
+    <rect x="26" y="96" width="74" height="6" rx="2" fill="#18181b" stroke="#09090b" stroke-width="1.5"/>
+
+    <!-- Iron Toe Cap -->
+    <path d="M84 76 C92 78 98 84 98 90 L98 96 L82 96 C82 86 82 80 84 76 Z" fill="url(#ironToe)" stroke="#263238" stroke-width="1.5"/>
+
+    <!-- Leather Buckle Straps -->
+    <rect x="38" y="44" width="26" height="4" rx="1" fill="#ffb74d" stroke="#5d4037" stroke-width="1"/>
+    <rect x="38" y="58" width="25" height="4" rx="1" fill="#ffb74d" stroke="#5d4037" stroke-width="1"/>
+
+    <!-- Stitching / Wear Marks -->
+    <line x1="42" y1="36" x2="62" y2="36" stroke="#271c19" stroke-width="1.5" stroke-dasharray="2 2"/>
+  </g>
+</svg>

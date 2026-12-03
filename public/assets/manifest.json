@@ -1,0 +1,47 @@
+{
+  "manifestVersion": "1.0.0",
+  "name": "Mythic Gladiators Visual Assets Provenance Manifest",
+  "assets": {
+    "characters": {
+      "ecosystem": "Quaternius",
+      "author": "Quaternius (quaternius.com)",
+      "license": "CC0-1.0 (Public Domain)",
+      "sources": [
+        "Quaternius Universal Base Characters",
+        "Quaternius Modular Character Outfits - Fantasy",
+        "Quaternius Universal Animation Library"
+      ],
+      "classes": [
+        "warrior",
+        "priest",
+        "hunter",
+        "rogue",
+        "mage",
+        "warlock",
+        "paladin",
+        "shaman"
+      ],
+      "bodyVariants": ["male", "female"],
+      "targetPath": "public/assets/characters/{class}/{variant}.glb"
+    },
+    "items": {
+      "ecosystem": "FreeGameAssets & Mythic Gladiators Vector Suite",
+      "author": "FreeGameAssets (freegameassets.com) / Mythic Gladiators Team",
+      "license": "CC0-1.0 (Public Domain)",
+      "icons": [
+        "rusted_gladiator_sword",
+        "iron_gladiator_helm",
+        "iron_breastplate",
+        "initiate_staff",
+        "acolyte_hood",
+        "acolyte_robe",
+        "worn_boots",
+        "reinforced_gloves",
+        "berserker_greaves",
+        "champions_greatsword",
+        "mythic_gladiator_crown"
+      ],
+      "targetPath": "public/assets/items/icons/{itemId}.svg"
+    }
+  }
+}

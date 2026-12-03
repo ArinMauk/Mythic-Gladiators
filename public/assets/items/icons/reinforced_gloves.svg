@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="gloveLeather" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#78716c"/>
+      <stop offset="50%" stop-color="#44403c"/>
+      <stop offset="100%" stop-color="#1c1917"/>
+    </linearGradient>
+    <linearGradient id="studSteel" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#e2e8f0"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+  </defs>
+  <!-- Background Badge -->
+  <circle cx="64" cy="64" r="58" fill="#18181b" stroke="#3f3f46" stroke-width="2"/>
+  <circle cx="64" cy="64" r="52" fill="#09090b" opacity="0.8"/>
+
+  <!-- Gauntlet Cuff / Forearm -->
+  <path d="M38 98 L44 68 C44 68 56 68 64 68 C72 68 84 68 84 68 L90 98 C72 102 54 102 38 98 Z" fill="url(#gloveLeather)" stroke="#0c0a09" stroke-width="2"/>
+
+  <!-- Palm & Knuckles -->
+  <path d="M42 68 C40 50 44 42 46 38 L54 38 L54 48 L60 34 L68 34 L68 48 L74 36 L82 36 L80 50 L84 44 L90 44 C90 56 86 68 84 68 Z" fill="url(#gloveLeather)" stroke="#0c0a09" stroke-width="2"/>
+
+  <!-- Reinforced Steel Knuckle Plates -->
+  <rect x="44" y="52" width="9" height="7" rx="2" fill="url(#studSteel)" stroke="#334155" stroke-width="1"/>
+  <rect x="55" y="50" width="9" height="7" rx="2" fill="url(#studSteel)" stroke="#334155" stroke-width="1"/>
+  <rect x="66" y="50" width="9" height="7" rx="2" fill="url(#studSteel)" stroke="#334155" stroke-width="1"/>
+  <rect x="77" y="52" width="9" height="7" rx="2" fill="url(#studSteel)" stroke="#334155" stroke-width="1"/>
+
+  <!-- Leather Wrist Strap with Brass Buckle -->
+  <rect x="42" y="74" width="44" height="6" rx="1.5" fill="#ca8a04" stroke="#713f12" stroke-width="1"/>
+  <rect x="60" y="72" width="8" height="10" rx="1.5" fill="#facc15" stroke="#713f12" stroke-width="1"/>
+</svg>

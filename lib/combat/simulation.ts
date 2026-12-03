@@ -32,7 +32,12 @@ export class CombatSimulation {
   onFloatingTextSpawn?: (text: string, position: THREE.Vector3, color: string, isCrit: boolean) => void;
   onVisualEffectSpawn?: (type: string, position: THREE.Vector3, targetPosition: THREE.Vector3 | undefined, color: string, size: number, duration: number) => void;
 
-  constructor(username: string, playerClass: GameClass, selectedLevel: "level-1" | "level-2" = "level-1") {
+  constructor(
+    username: string,
+    playerClass: GameClass,
+    selectedLevel: "level-1" | "level-2" = "level-1",
+    playerBodyVariant: "male" | "female" = "male"
+  ) {
     this.selectedLevel = selectedLevel;
 
     // 1. Initialize Player
@@ -44,7 +49,8 @@ export class CombatSimulation {
       "player", 
       playerRole, 
       new THREE.Vector3(0, 0, 15), 
-      true
+      true,
+      playerBodyVariant
     );
     this.actors.push(this.playerActor);
 
@@ -69,7 +75,8 @@ export class CombatSimulation {
         }
       }
       const initialPos = new THREE.Vector3(comp.pos.x, comp.pos.y, comp.pos.z);
-      this.actors.push(new Actor(comp.id, comp.name, finalClass, "player", finalRole, initialPos, false));
+      const compVariant: "male" | "female" = comp.name === "Lyra" || comp.name === "Aria" ? "female" : "male";
+      this.actors.push(new Actor(comp.id, comp.name, finalClass, "player", finalRole, initialPos, false, compVariant));
     });
 
     // 3. Initialize Enemies based on selectedLevel from enemies.json

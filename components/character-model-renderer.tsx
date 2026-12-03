@@ -310,8 +310,8 @@ export function CharacterModelRenderer({
 
   const [hasGlbError, setHasGlbError] = useState(false)
 
-  // If the GLB path fails or is known not to exist yet, render the clean humanoid model
-  if (hasGlbError) {
+  // Boss actors or definitions without modelPath use procedural presentation directly
+  if (actor.class === "boss" || !visual.modelPath || hasGlbError) {
     return (
       <FallbackHumanoidModel
         actor={actor}

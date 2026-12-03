@@ -18,6 +18,8 @@ import {
   Sparkles,
 } from "lucide-react";
 import { CharacterModelRenderer } from "./character-model-renderer";
+import { resolveArenaVisual } from "@/lib/arena/arena-visuals";
+import { ArenaEnvironmentRenderer, ProceduralArenaFallback } from "./arena-environment-renderer";
 
 interface Arena3DCanvasProps {
   simulation: CombatSimulation;
@@ -432,53 +434,59 @@ function ObstacleMesh({ obstacle }: { obstacle: any }) {
   );
 }
 
-// 7. Arena World (Static Ground, Pillars, Lighting)
-function ArenaWorld() {
+// 7. Arena World (Level-aware Environment, Lighting, and Procedural Fallback)
+function ArenaWorld({
+  level,
+  onEnvironmentStatus,
+}: {
+  level: string;
+  onEnvironmentStatus?: (status: { loadedGlb: boolean; hasVisualObstacles: boolean }) => void;
+}) {
+  const visual = React.useMemo(() => resolveArenaVisual(level), [level]);
+  const [hasError, setHasError] = useState(false);
+
+  useEffect(() => {
+    if (onEnvironmentStatus) {
+      onEnvironmentStatus({
+        loadedGlb: !hasError && Boolean(visual.modelPath),
+        hasVisualObstacles: !hasError && visual.hasVisualObstacles,
+      });
+    }
+  }, [hasError, visual, onEnvironmentStatus]);
+
+  const lighting = visual.lighting || {
+    ambientColor: "#ffffff",
+    ambientIntensity: 0.9,
+    sunColor: "#fff8eb",
+    sunIntensity: 1.6,
+    sunPosition: [18, 30, 18],
+  };
+
   return (
     <>
-      <ambientLight intensity={1.2} />
-      <directionalLight position={[10, 20, 10]} intensity={1.8} castShadow />
+      <ambientLight color={lighting.ambientColor || "#ffffff"} intensity={lighting.ambientIntensity ?? 0.9} />
+      <directionalLight
+        position={lighting.sunPosition || [18, 30, 18]}
+        intensity={lighting.sunIntensity ?? 1.6}
+        color={lighting.sunColor || "#fff8eb"}
+        castShadow
+        shadow-mapSize-width={1024}
+        shadow-mapSize-height={1024}
+        shadow-camera-near={0.5}
+        shadow-camera-far={80}
+        shadow-camera-left={-42}
+        shadow-camera-right={42}
+        shadow-camera-top={42}
+        shadow-camera-bottom={-42}
+      />
+      <hemisphereLight skyColor="#384050" groundColor="#15161e" intensity={1.1} />
 
-      {/* Arena Floor */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.01, 0]}>
-        <circleGeometry args={[40, 64]} />
-        <meshStandardMaterial color="#1a1c24" roughness={0.8} />
-      </mesh>
-
-      {/* Floor grid */}
-      <gridHelper args={[80, 40, "#475569", "#334155"]} position={[0, 0, 0]} />
-
-      {/* Decorative center runic circle */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]}>
-        <ringGeometry args={[38.5, 39, 64]} />
-        <meshBasicMaterial color="#3b82f6" transparent opacity={0.4} />
-      </mesh>
-      
-      {/* Boundary Pillars */}
-      {Array.from({ length: 12 }).map((_, i) => {
-        const angle = (i * Math.PI * 2) / 12;
-        const radius = 39.0;
-        const x = radius * Math.cos(angle);
-        const z = radius * Math.sin(angle);
-        return (
-          <group key={i} position={[x, 0, z]}>
-            {/* Pillar Base */}
-            <mesh position={[0, 1.5, 0]}>
-              <cylinderGeometry args={[1.2, 1.2, 3, 8]} />
-              <meshStandardMaterial color="#334155" roughness={0.9} />
-            </mesh>
-            {/* Glowing top element */}
-            <mesh position={[0, 3.2, 0]}>
-              <sphereGeometry args={[0.5, 8, 8]} />
-              <meshBasicMaterial color="#3b82f6" />
-            </mesh>
-            <pointLight position={[0, 3.2, 0]} color="#3b82f6" intensity={1.5} distance={12} />
-          </group>
-        );
-      })}
-
-      {/* Outer sky sphere or hemisphere light */}
-      <hemisphereLight skyColor="#24283b" groundColor="#15161e" intensity={1.0} />
+      {/* Render GLB Arena Environment or Fallback */}
+      {!hasError && visual.modelPath ? (
+        <ArenaEnvironmentRenderer visual={visual} onError={() => setHasError(true)} />
+      ) : (
+        <ProceduralArenaFallback withPillars={true} />
+      )}
     </>
   );
 }
@@ -499,6 +507,14 @@ export function Arena3DCanvas({ simulation, onSelectTarget }: Arena3DCanvasProps
   });
 
   const player = simulation.playerActor;
+  const [envStatus, setEnvStatus] = useState({ loadedGlb: true, hasVisualObstacles: true });
+
+  const handleEnvironmentStatus = React.useCallback(
+    (status: { loadedGlb: boolean; hasVisualObstacles: boolean }) => {
+      setEnvStatus(status);
+    },
+    []
+  );
 
   return (
     <>
@@ -510,12 +526,16 @@ export function Arena3DCanvas({ simulation, onSelectTarget }: Arena3DCanvasProps
       />
 
       {/* World Elements */}
-      <ArenaWorld />
+      <ArenaWorld 
+        level={simulation.selectedLevel} 
+        onEnvironmentStatus={handleEnvironmentStatus} 
+      />
 
-      {/* Render Obstacles */}
-      {simulation.obstacles.map((obs) => (
-        <ObstacleMesh key={obs.id} obstacle={obs} />
-      ))}
+      {/* Render Obstacles (only render procedural obstacle geometry when not already rendered by the GLB) */}
+      {!envStatus.hasVisualObstacles &&
+        simulation.obstacles.map((obs) => (
+          <ObstacleMesh key={obs.id} obstacle={obs} />
+        ))}
 
       {/* Render Actors */}
       {simulation.actors.map((actor) => (

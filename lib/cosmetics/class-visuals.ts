@@ -71,6 +71,23 @@ export class ClassVisualRegistry {
     cls: GameClass | string,
     variant: BodyVariant | string = "male"
   ): CharacterVisualDefinition {
+    // Boss actors are managed via dedicated boss presentation (GLB in feature/boss-visuals)
+    if (cls === "boss") {
+      return {
+        id: "boss_procedural",
+        class: "boss" as any,
+        bodyVariant: "male",
+        modelPath: "", // Empty path ensures it never accidentally loads a player class GLB
+        scale: 2.2,
+        yOffset: 0,
+        rotationY: 0,
+        sourceAssetId: "procedural-boss",
+        color: "#ef4444",
+        fallbackColor: "#991b1b",
+        animationMap: { ...defaultAnimationMap },
+      }
+    }
+
     const safeClass = (ALL_CLASSES.includes(cls as GameClass) ? cls : "warrior") as GameClass
     const safeVariant: BodyVariant = variant === "female" ? "female" : "male"
     const key = `${safeClass}_${safeVariant}`

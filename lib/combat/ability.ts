@@ -39,6 +39,7 @@ export abstract class Ability {
 
   requiresTarget: boolean = true;
   requiresHostile: boolean = true;
+  vfxId?: string;
 
   // Verification
   canCast(caster: Actor, target: Actor | null, simulation?: any): boolean {
@@ -123,6 +124,7 @@ export class CustomAbility extends Ability {
     this.cost = config.cost;
     this.requiresTarget = config.requiresTarget ?? true;
     this.requiresHostile = config.requiresHostile ?? true;
+    this.vfxId = config.vfxId;
   }
 
   execute(caster: Actor, target: Actor | null, simulation: any): void {

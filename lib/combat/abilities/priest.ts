@@ -10,6 +10,7 @@ export const priestExecutors = {
       speed: 25,
       color: "#f59e0b",
       size: 0.3,
+      vfxId: "priest_smite",
       onHit: () => {
         const isCrit = Math.random() < caster.stats.spellCrit;
         const baseDamage = 35 + Math.floor(Math.random() * 15);
@@ -22,7 +23,7 @@ export const priestExecutors = {
           "#eab308", 
           isCrit
         );
-        simulation.spawnVisualEffect("damage_burst", target.position, undefined, "#eab308", 1.2, 0.3);
+        simulation.spawnVisualEffect("damage_burst", target.position, undefined, "#eab308", 1.2, 0.4, "priest_smite");
       }
     });
   },
@@ -41,7 +42,7 @@ export const priestExecutors = {
       "#10b981", 
       isCrit
     );
-    simulation.spawnVisualEffect("heal_burst", target.position, undefined, "#10b981", 1.5, 0.5);
+    simulation.spawnVisualEffect("heal_burst", target.position, undefined, "#10b981", 1.5, 0.5, "priest_heal");
   },
 
   serenity: (caster: Actor, target: Actor | null, simulation: any) => {
@@ -58,7 +59,7 @@ export const priestExecutors = {
       "#34d399", 
       isCrit
     );
-    simulation.spawnVisualEffect("heal_burst", target.position, undefined, "#34d399", 2.0, 0.6);
+    simulation.spawnVisualEffect("heal_burst", target.position, undefined, "#34d399", 2.0, 0.6, "priest_heal");
   },
 
   power_word_shield: (caster: Actor, target: Actor | null, simulation: any) => {

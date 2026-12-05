@@ -21,6 +21,9 @@ import { CharacterModelRenderer } from "./character-model-renderer";
 import { BossModelRenderer } from "./boss-model-renderer";
 import { resolveArenaVisual } from "@/lib/arena/arena-visuals";
 import { ArenaEnvironmentRenderer, ProceduralArenaFallback } from "./arena-environment-renderer";
+import { VfxProjectileRenderer } from "./vfx/vfx-projectile-renderer";
+import { VfxImpactRenderer } from "./vfx/vfx-impact-renderer";
+import { VfxGroundTelegraph } from "./vfx/vfx-ground-telegraph";
 
 interface Arena3DCanvasProps {
   simulation: CombatSimulation;
@@ -309,67 +312,7 @@ function ActorMesh({ actor, isTargeted, onSelect }: ActorMeshProps) {
   );
 }
 
-// 3. Projectiles Component
-function ProjectileMesh({ proj }: { proj: Projectile }) {
-  const meshRef = useRef<THREE.Mesh>(null);
-  
-  useFrame(() => {
-    if (meshRef.current) {
-      meshRef.current.position.copy(proj.position);
-    }
-  });
-
-  return (
-    <mesh ref={meshRef} position={proj.position}>
-      <sphereGeometry args={[proj.size, 16, 16]} />
-      <meshBasicMaterial color={proj.color} />
-    </mesh>
-  );
-}
-
-// 4. Danger Zones
-function DangerZoneMesh({ zone }: { zone: DangerZone }) {
-  return (
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[zone.position.x, 0.05, zone.position.z]}>
-      <ringGeometry args={[zone.radius - 0.2, zone.radius, 64]} />
-      <meshBasicMaterial color="#ef4444" transparent opacity={0.6} side={THREE.DoubleSide} />
-    </mesh>
-  );
-}
-
-// 5. Visual Effects Renderer
-function VisualEffectMesh({ effect }: { effect: VisualEffect }) {
-  const meshRef = useRef<THREE.Mesh>(null);
-  
-  useFrame(() => {
-    if (!meshRef.current) return;
-    const progress = effect.elapsed / effect.duration;
-    
-    if (effect.type === "heal_burst") {
-      meshRef.current.scale.setScalar(1 + progress * effect.size);
-    } else if (effect.type === "damage_burst") {
-      meshRef.current.scale.setScalar(0.5 + progress * effect.size * 1.5);
-    }
-  });
-
-  if (effect.type === "aoe") {
-    return (
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[effect.position.x, 0.06, effect.position.z]}>
-        <circleGeometry args={[effect.size, 32]} />
-        <meshBasicMaterial color={effect.color} transparent opacity={0.2 * (1 - effect.elapsed / effect.duration)} side={THREE.DoubleSide} />
-      </mesh>
-    );
-  }
-
-  return (
-    <mesh ref={meshRef} position={effect.position}>
-      <sphereGeometry args={[0.2, 16, 16]} />
-      <meshBasicMaterial color={effect.color} transparent opacity={0.8 * (1 - effect.elapsed / effect.duration)} />
-    </mesh>
-  );
-}
-
-// 6. Floating Text component
+// Floating Text component
 function FloatingTextMesh({ ft }: { ft: FloatingText }) {
   return (
     <Html position={ft.position} center>
@@ -529,19 +472,19 @@ export function Arena3DCanvas({ simulation, onSelectTarget }: Arena3DCanvasProps
         />
       ))}
 
-      {/* Projectiles */}
+      {/* Projectiles (Semantic VFX Renderer) */}
       {simulation.projectiles.map((proj) => (
-        <ProjectileMesh key={proj.id} proj={proj} />
+        <VfxProjectileRenderer key={proj.id} proj={proj} />
       ))}
 
-      {/* Danger Zones */}
+      {/* Danger Zones (Semantic Telegraph Renderer) */}
       {simulation.dangerZones.map((zone) => (
-        <DangerZoneMesh key={zone.id} zone={zone} />
+        <VfxGroundTelegraph key={zone.id} zone={zone} />
       ))}
 
-      {/* Visual Effects */}
+      {/* Visual Effects (Semantic Impact Renderer) */}
       {simulation.visualEffects.map((eff) => (
-        <VisualEffectMesh key={eff.id} effect={eff} />
+        <VfxImpactRenderer key={eff.id} effect={eff} />
       ))}
 
       {/* Floating Texts */}

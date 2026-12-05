@@ -27,7 +27,8 @@
     "range": 40,
     "cost": { "resource": "mana", "amount": 40 },
     "requiresTarget": true,
-    "requiresHostile": true
+    "requiresHostile": true,
+    "vfxId": "priest_smite"
   },
   "flash_heal": {
     "name": "Flash Heal",
@@ -37,7 +38,8 @@
     "range": 40,
     "cost": { "resource": "mana", "amount": 80 },
     "requiresTarget": true,
-    "requiresHostile": false
+    "requiresHostile": false,
+    "vfxId": "priest_heal"
   },
   "steady_shot": {
     "name": "Steady Shot",
@@ -87,7 +89,8 @@
     "range": 40,
     "cost": { "resource": "mana", "amount": 100 },
     "requiresTarget": true,
-    "requiresHostile": true
+    "requiresHostile": true,
+    "vfxId": "mage_fireball"
   },
   "blink": {
     "name": "Blink",
@@ -107,7 +110,8 @@
     "range": 40,
     "cost": { "resource": "mana", "amount": 80 },
     "requiresTarget": true,
-    "requiresHostile": true
+    "requiresHostile": true,
+    "vfxId": "warlock_shadow_bolt"
   },
   "corruption": {
     "name": "Corruption",
@@ -147,7 +151,8 @@
     "range": 40,
     "cost": { "resource": "mana", "amount": 70 },
     "requiresTarget": true,
-    "requiresHostile": true
+    "requiresHostile": true,
+    "vfxId": "shaman_lightning"
   },
   "healing_surge": {
     "name": "Healing Surge",
@@ -157,7 +162,8 @@
     "range": 40,
     "cost": { "resource": "mana", "amount": 85 },
     "requiresTarget": true,
-    "requiresHostile": false
+    "requiresHostile": false,
+    "vfxId": "priest_heal"
   },
   "boss_smash": {
     "name": "Boss Smash",
@@ -167,7 +173,8 @@
     "range": 6,
     "cost": { "resource": "mana", "amount": 0 },
     "requiresTarget": true,
-    "requiresHostile": true
+    "requiresHostile": true,
+    "vfxId": "boss_smash"
   },
   "boss_fire_rain": {
     "name": "Rain of Fire",
@@ -177,7 +184,8 @@
     "range": 50,
     "cost": { "resource": "mana", "amount": 0 },
     "requiresTarget": false,
-    "requiresHostile": false
+    "requiresHostile": false,
+    "vfxId": "boss_rain_of_fire"
   },
   "overpower": {
     "name": "Overpower",

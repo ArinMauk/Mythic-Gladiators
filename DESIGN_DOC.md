@@ -107,6 +107,7 @@ We implemented sophisticated automated AI logic to mimic standard WoW PvE mechan
 ## 5. Persistent Character Progression Architecture
 
 For detailed architectural flowcharts, database schemas, and domain service designs regarding accounts, gladiator persistence, and post-match progression rewards, see:
+* **[Semantic Spell VFX System & Visual Pipeline (Wiki)](./wiki/spell-vfx.md)**
 * **[Boss Visual Architecture & Model Pipeline (Wiki)](./wiki/boss-visuals.md)**
 * **[Arena Visuals & Environment Architecture (Wiki)](./wiki/arena-visuals.md)**
 * **[Character Visuals & Equipment Artwork Blueprint (Wiki)](./wiki/character-visuals.md)**

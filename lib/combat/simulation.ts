@@ -13,6 +13,7 @@ export interface DangerZone {
   elapsed: number;
   damage: number;
   caster: Actor;
+  vfxId?: string;
 }
 
 export class CombatSimulation {
@@ -162,7 +163,7 @@ export class CombatSimulation {
     }
   }
 
-  spawnProjectile(config: { start: THREE.Vector3; target: Actor; speed: number; color: string; size: number; onHit: () => void }) {
+  spawnProjectile(config: { start: THREE.Vector3; target: Actor; speed: number; color: string; size: number; onHit: () => void; vfxId?: string }) {
     const id = "proj_" + Math.random().toString(36).substr(2, 9);
     const proj = new Projectile({
       id,
@@ -171,12 +172,13 @@ export class CombatSimulation {
       speed: config.speed,
       color: config.color,
       size: config.size,
-      onHit: config.onHit
+      onHit: config.onHit,
+      vfxId: config.vfxId
     });
     this.projectiles.push(proj);
   }
 
-  spawnDangerZone(position: THREE.Vector3, radius: number, duration: number, damage: number, caster: Actor) {
+  spawnDangerZone(position: THREE.Vector3, radius: number, duration: number, damage: number, caster: Actor, vfxId?: string) {
     const id = "zone_" + Math.random().toString(36).substr(2, 9);
     this.dangerZones.push({
       id,
@@ -185,9 +187,10 @@ export class CombatSimulation {
       duration,
       elapsed: 0,
       damage,
-      caster
+      caster,
+      vfxId
     });
-    this.spawnVisualEffect("aoe", position, undefined, "#ef4444", radius, duration);
+    this.spawnVisualEffect("aoe", position, undefined, "#ef4444", radius, duration, vfxId);
   }
 
   spawnFloatingText(text: string, position: THREE.Vector3, color: string, isCrit: boolean = false) {
@@ -206,7 +209,7 @@ export class CombatSimulation {
     }
   }
 
-  spawnVisualEffect(type: VisualEffect["type"], position: THREE.Vector3, targetPosition?: THREE.Vector3, color: string = "#ffffff", size: number = 1, duration: number = 0.5) {
+  spawnVisualEffect(type: VisualEffect["type"], position: THREE.Vector3, targetPosition?: THREE.Vector3, color: string = "#ffffff", size: number = 1, duration: number = 0.5, vfxId?: string) {
     const id = "effect_" + Math.random().toString(36).substr(2, 9);
     this.visualEffects.push({
       id,
@@ -216,7 +219,8 @@ export class CombatSimulation {
       color,
       size,
       duration,
-      elapsed: 0
+      elapsed: 0,
+      vfxId
     });
     if (this.onVisualEffectSpawn) {
       this.onVisualEffectSpawn(type, position, targetPosition, color, size, duration);

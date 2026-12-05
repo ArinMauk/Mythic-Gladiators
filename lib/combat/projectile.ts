@@ -9,6 +9,7 @@ export interface ProjectileConfig {
   color: string;
   size: number;
   onHit: () => void;
+  vfxId?: string;
 }
 
 export class Projectile {
@@ -20,6 +21,7 @@ export class Projectile {
   size: number;
   onHit: () => void;
   isDead: boolean = false;
+  vfxId?: string;
 
   constructor(config: ProjectileConfig) {
     this.id = config.id;
@@ -29,6 +31,7 @@ export class Projectile {
     this.color = config.color;
     this.size = config.size;
     this.onHit = config.onHit;
+    this.vfxId = config.vfxId;
   }
 
   update(deltaTime: number, simulation?: any) {

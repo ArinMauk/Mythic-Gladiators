@@ -11,6 +11,7 @@ export const mageExecutors = {
       speed: 25,
       color: "#f97316",
       size: 0.35,
+      vfxId: "mage_fireball",
       onHit: () => {
         const isCrit = Math.random() < caster.stats.spellCrit;
         const baseDamage = 70 + Math.floor(Math.random() * 20);
@@ -19,7 +20,7 @@ export const mageExecutors = {
 
         simulation.log(`${caster.name}'s Fireball bursts on ${target.name} for ${actualDmg} damage!`);
         simulation.spawnFloatingText(`${actualDmg}`, target.position.clone().add(new THREE.Vector3(0, 1.5, 0)), "#f97316", isCrit);
-        simulation.spawnVisualEffect("damage_burst", target.position, undefined, "#ea580c", 1.5, 0.5);
+        simulation.spawnVisualEffect("damage_burst", target.position, undefined, "#ea580c", 1.5, 0.5, "mage_fireball");
       }
     });
   },

@@ -27,6 +27,7 @@ export interface VisualEffect {
   size: number;
   duration: number;
   elapsed: number;
+  vfxId?: string;
 }
 
 export interface FloatingText {

@@ -10,6 +10,7 @@ export const warlockExecutors = {
       speed: 20,
       color: "#a855f7",
       size: 0.3,
+      vfxId: "warlock_shadow_bolt",
       onHit: () => {
         const isCrit = Math.random() < caster.stats.spellCrit;
         const baseDamage = 60 + Math.floor(Math.random() * 20);
@@ -18,7 +19,7 @@ export const warlockExecutors = {
 
         simulation.log(`${caster.name}'s Shadow Bolt hits ${target.name} for ${actualDmg} shadow damage!`);
         simulation.spawnFloatingText(`${actualDmg}`, target.position.clone().add(new THREE.Vector3(0, 1.5, 0)), "#a855f7", isCrit);
-        simulation.spawnVisualEffect("damage_burst", target.position, undefined, "#7e22ce", 1.2, 0.4);
+        simulation.spawnVisualEffect("damage_burst", target.position, undefined, "#7e22ce", 1.2, 0.4, "warlock_shadow_bolt");
       }
     });
   },

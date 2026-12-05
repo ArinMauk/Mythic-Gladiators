@@ -18,6 +18,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { CharacterModelRenderer } from "./character-model-renderer";
+import { BossModelRenderer } from "./boss-model-renderer";
 import { resolveArenaVisual } from "@/lib/arena/arena-visuals";
 import { ArenaEnvironmentRenderer, ProceduralArenaFallback } from "./arena-environment-renderer";
 
@@ -227,43 +228,17 @@ function ActorMesh({ actor, isTargeted, onSelect }: ActorMeshProps) {
       }
       if (!meshRef.current) return;
       
-      // Death rotation
+      // Death state: let skeletal death animation handle falling/collapsing
       if (actor.health <= 0) {
-        if (actor.class === "boss") {
-          meshRef.current.rotation.z = Math.PI / 2;
-          meshRef.current.position.y = -0.4;
-        }
         return;
       }
 
       meshRef.current.position.y = 0;
       meshRef.current.rotation.z = 0;
+      meshRef.current.rotation.x = 0;
 
       // Yaw rotation
       meshRef.current.rotation.y = actor.yaw || 0;
-
-      // Procedural movement animations for boss (rigged characters handle animation via skeleton)
-      if (actor.class === "boss") {
-        if (actor.velocity && actor.velocity.lengthSq() > 0.05) {
-          const bob = Math.sin(state.clock.getElapsedTime() * 12) * 0.15;
-          meshRef.current.position.y = Math.abs(bob);
-          meshRef.current.rotation.x = 0.15;
-        } else {
-          meshRef.current.rotation.x = 0;
-        }
-
-        // Hit animation tilt
-        if (actor.animState === "get_hit") {
-          meshRef.current.rotation.x = -0.3;
-        }
-
-        // Casting raise animation
-        if (actor.isCasting) {
-          meshRef.current.rotation.z = Math.sin(state.clock.getElapsedTime() * 15) * 0.05;
-        }
-      } else {
-        meshRef.current.rotation.x = 0;
-      }
     } catch (err) {
       console.error("Error animating ActorMesh:", err);
     }
@@ -281,14 +256,18 @@ function ActorMesh({ actor, isTargeted, onSelect }: ActorMeshProps) {
         </mesh>
       )}
 
-      {/* Main Character Body (Model or Fallback) */}
+      {/* Main Character / Boss Body (Rigged GLB or Fallback) */}
       <group ref={meshRef}>
-        <CharacterModelRenderer
-          actor={actor}
-          bodyVariant={actor.bodyVariant}
-          sizeMultiplier={sizeMultiplier}
-          onClick={onSelect}
-        />
+        {actor.class === "boss" ? (
+          <BossModelRenderer actor={actor} visualId={actor.visualId} onClick={onSelect} />
+        ) : (
+          <CharacterModelRenderer
+            actor={actor}
+            bodyVariant={actor.bodyVariant}
+            sizeMultiplier={sizeMultiplier}
+            onClick={onSelect}
+          />
+        )}
       </group>
 
       {/* Nameplate, Healthbar, Castbar Floating above head */}

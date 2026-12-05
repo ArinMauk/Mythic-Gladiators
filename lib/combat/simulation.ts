@@ -109,7 +109,9 @@ export class CombatSimulation {
       "enemy",
       firstEnemy.role as Role,
       bossPos,
-      false
+      false,
+      "male",
+      firstEnemy.visualId
     );
     if (firstEnemy.maxHealth) {
       this.bossActor.maxHealth = firstEnemy.maxHealth;

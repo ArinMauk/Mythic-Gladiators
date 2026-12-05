@@ -46,6 +46,7 @@ export class Actor {
   threatMap: Map<string, number> = new Map(); // tracks player threat (threat on boss)
   isUser: boolean = false;
   bodyVariant: "male" | "female" = "male";
+  visualId?: string;
 
   // Track state duration for animations
   animTimer: number = 0;
@@ -58,7 +59,8 @@ export class Actor {
     role: Role,
     initialPos: THREE.Vector3,
     isUser: boolean = false,
-    bodyVariant: "male" | "female" = "male"
+    bodyVariant: "male" | "female" = "male",
+    visualId?: string
   ) {
     this.id = id;
     this.name = name;
@@ -68,6 +70,7 @@ export class Actor {
     this.position = initialPos.clone();
     this.isUser = isUser;
     this.bodyVariant = bodyVariant;
+    this.visualId = visualId;
 
     // Set stats and max health/resource based on class data
     const classKey = cls.toLowerCase();

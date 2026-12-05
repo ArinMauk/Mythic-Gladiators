@@ -8,7 +8,7 @@
   "levels": {
     "level-1": {
       "enemies": [
-        { "id": "boss", "name": "Evil Raid Boss", "class": "boss", "role": "tank", "pos": { "x": 0, "y": 0, "z": -15 } }
+        { "id": "boss", "name": "Evil Raid Boss", "class": "boss", "role": "tank", "visualId": "infernal_gladiator", "pos": { "x": 0, "y": 0, "z": -15 } }
       ],
       "obstacles": [
         { "id": "p1_l1", "type": "pillar", "x": -12, "z": -8, "radius": 2.0, "height": 6 },

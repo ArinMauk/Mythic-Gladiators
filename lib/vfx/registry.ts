@@ -23,6 +23,10 @@ vfxRegistry.set("mage_fireball", {
     particleCount: 10,
     duration: 0.5,
   },
+  cast: {
+    glowColor: "#f97316",
+    handMotesColor: "#ea580c",
+  },
 })
 
 // 2. Warlock Shadow Bolt
@@ -45,6 +49,10 @@ vfxRegistry.set("warlock_shadow_bolt", {
     burstColor: "#6b21a8",
     particleCount: 8,
     duration: 0.45,
+  },
+  cast: {
+    glowColor: "#9333ea",
+    handMotesColor: "#581c87",
   },
 })
 
@@ -71,6 +79,10 @@ vfxRegistry.set("priest_smite", {
     hasVerticalBeam: true,
     beamColor: "#fef08a",
   },
+  cast: {
+    glowColor: "#fbbf24",
+    handMotesColor: "#fef08a",
+  },
 })
 
 // 4. Priest & Shaman Healing
@@ -83,6 +95,10 @@ vfxRegistry.set("priest_heal", {
     burstColor: "#10b981", // Healing motes
     particleCount: 12,
     duration: 0.6,
+  },
+  cast: {
+    glowColor: "#34d399",
+    handMotesColor: "#10b981",
   },
 })
 
@@ -107,6 +123,10 @@ vfxRegistry.set("shaman_lightning", {
     particleCount: 10,
     duration: 0.35,
   },
+  cast: {
+    glowColor: "#38bdf8",
+    handMotesColor: "#0284c7",
+  },
 })
 
 // 6. Boss Rain of Fire
@@ -128,6 +148,10 @@ vfxRegistry.set("boss_rain_of_fire", {
     particleCount: 16,
     duration: 0.7,
   },
+  cast: {
+    glowColor: "#ef4444",
+    handMotesColor: "#b91c1c",
+  },
 })
 
 // 7. Boss Smash
@@ -141,6 +165,10 @@ vfxRegistry.set("boss_smash", {
     particleCount: 14,
     duration: 0.55,
     hasGroundDebris: true,
+  },
+  cast: {
+    glowColor: "#dc2626",
+    handMotesColor: "#78716c",
   },
 })
 
@@ -178,6 +206,10 @@ export class VfxRegistry {
         ringColor: "#ef4444",
         fillColor: "#ef4444",
         pulseSpeed: 4,
+      },
+      cast: {
+        glowColor: "#e2e8f0",
+        handMotesColor: "#94a3b8",
       },
     }
   }

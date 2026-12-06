@@ -24,6 +24,7 @@ import { ArenaEnvironmentRenderer, ProceduralArenaFallback } from "./arena-envir
 import { VfxProjectileRenderer } from "./vfx/vfx-projectile-renderer";
 import { VfxImpactRenderer } from "./vfx/vfx-impact-renderer";
 import { VfxGroundTelegraph } from "./vfx/vfx-ground-telegraph";
+import { VfxCastingAura } from "./vfx/vfx-casting-aura";
 
 interface Arena3DCanvasProps {
   simulation: CombatSimulation;
@@ -257,6 +258,11 @@ function ActorMesh({ actor, isTargeted, onSelect }: ActorMeshProps) {
           <ringGeometry args={[sizeMultiplier * 0.9, sizeMultiplier * 1.1, 32]} />
           <meshBasicMaterial color={actor.faction === "enemy" ? "#ef4444" : "#10b981"} side={THREE.DoubleSide} />
         </mesh>
+      )}
+
+      {/* 3D Casting Aura / Ground Magic Ring */}
+      {actor.isCasting && actor.health > 0 && (
+        <VfxCastingAura actor={actor} sizeMultiplier={sizeMultiplier} />
       )}
 
       {/* Main Character / Boss Body (Rigged GLB or Fallback) */}

@@ -38,6 +38,7 @@ export class Actor {
 
   isCasting: boolean = false;
   castName: string = "";
+  castVfxId?: string;
   castTimeTotal: number = 0;
   castTimeRemaining: number = 0;
   castCallback: (() => void) | null = null;
@@ -122,13 +123,14 @@ export class Actor {
     this.gcdRemaining = duration;
   }
 
-  startCastTimer(name: string, duration: number, callback: () => void) {
+  startCastTimer(name: string, duration: number, callback: () => void, vfxId?: string) {
     // Check if moving - cannot cast while moving
     if (this.velocity.lengthSq() > 0.01) {
       return;
     }
     this.isCasting = true;
     this.castName = name;
+    this.castVfxId = vfxId;
     this.castTimeTotal = duration;
     this.castTimeRemaining = duration;
     this.castCallback = callback;
@@ -138,6 +140,7 @@ export class Actor {
   interruptCast() {
     if (this.isCasting) {
       this.isCasting = false;
+      this.castVfxId = undefined;
       this.castCallback = null;
       this.setAnimState("idle");
     }
@@ -320,6 +323,7 @@ export class Actor {
             this.castCallback();
           }
           this.isCasting = false;
+          this.castVfxId = undefined;
           this.castCallback = null;
           this.setAnimState("idle");
           this.triggerGCD();

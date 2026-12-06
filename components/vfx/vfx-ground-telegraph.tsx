@@ -12,6 +12,7 @@ interface VfxGroundTelegraphProps {
 
 export function VfxGroundTelegraph({ zone }: VfxGroundTelegraphProps) {
   const ringRef = useRef<THREE.Mesh>(null)
+  const innerRingRef = useRef<THREE.Mesh>(null)
   const fillRef = useRef<THREE.Mesh>(null)
   const meteorRef = useRef<THREE.Group>(null)
 
@@ -37,6 +38,13 @@ export function VfxGroundTelegraph({ zone }: VfxGroundTelegraphProps) {
       ;(fillRef.current.material as THREE.MeshBasicMaterial).opacity = pulse
     }
 
+    if (innerRingRef.current) {
+      innerRingRef.current.rotation.z = t * 0.75
+      if (innerRingRef.current.material) {
+        ;(innerRingRef.current.material as THREE.MeshBasicMaterial).opacity = 0.4 + pulse * 0.5
+      }
+    }
+
     // Meteor descent during final 0.75 seconds before impact
     if (gConf.hasFallingMeteor && meteorRef.current) {
       const remainingTime = Math.max(zone.duration - zone.elapsed, 0)
@@ -44,6 +52,8 @@ export function VfxGroundTelegraph({ zone }: VfxGroundTelegraphProps) {
         const fallProgress = 1 - remainingTime / 0.75 // 0 -> 1
         const meteorY = (gConf.meteorHeight || 12) * (1 - fallProgress)
         meteorRef.current.position.set(0, meteorY, 0)
+        meteorRef.current.rotation.y = t * 6
+        meteorRef.current.rotation.z = Math.sin(t * 10) * 0.15
         meteorRef.current.visible = true
       } else {
         meteorRef.current.visible = false
@@ -65,7 +75,20 @@ export function VfxGroundTelegraph({ zone }: VfxGroundTelegraphProps) {
         />
       </mesh>
 
-      {/* 2. Inner Pulsing Danger Fill */}
+      {/* 2. Inner Rotating Accent Ring for tactical depth */}
+      <mesh ref={innerRingRef} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.045, 0]}>
+        <ringGeometry args={[zone.radius * 0.55, zone.radius * 0.6, 24]} />
+        <meshBasicMaterial
+          color={gConf.ringColor}
+          transparent
+          opacity={0.5}
+          depthWrite={false}
+          blending={THREE.AdditiveBlending}
+          side={THREE.DoubleSide}
+        />
+      </mesh>
+
+      {/* 3. Inner Pulsing Danger Fill */}
       <mesh ref={fillRef} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.04, 0]}>
         <circleGeometry args={[zone.radius - 0.15, 32]} />
         <meshBasicMaterial

@@ -134,6 +134,7 @@ function GlbBossModel({
   }, [gltf.animations])
 
   const { actions, names } = useAnimations(sanitizedClips, group)
+  const currentActionRef = useRef<THREE.AnimationAction | null>(null)
 
   // Map boss combat state to corresponding skeletal animation action
   useEffect(() => {
@@ -151,50 +152,96 @@ function GlbBossModel({
       return null
     }
 
-    let actionToPlay: THREE.AnimationAction | null = null
+    // 1. Resolve semantic animation role from authoritative combat state
+    type BossSemanticRole = "death" | "smash" | "cast" | "hit" | "run" | "idle"
+    let semanticRole: BossSemanticRole = "idle"
 
-    // 1. Death state
     if (actor.health <= 0) {
-      actionToPlay = findAction(["Death", "Die", "death"])
-    }
-    // 2. Smash attack execution or windup
-    else if (
+      semanticRole = "death"
+    } else if (
       (actor.isCasting && actor.castName?.toLowerCase().includes("smash")) ||
       actor.animState === "attack_melee"
     ) {
-      actionToPlay = findAction(["Smash", "Attack", "Melee Attack", "attack_melee"])
-    }
-    // 3. Rain of Fire or spell cast
-    else if (
+      semanticRole = "smash"
+    } else if (
       (actor.isCasting && actor.castName?.toLowerCase().includes("rain")) ||
       actor.animState === "cast"
     ) {
-      actionToPlay = findAction(["Cast", "Spellcast", "cast"])
+      semanticRole = "cast"
+    } else if (actor.animState === "get_hit") {
+      semanticRole = "hit"
+    } else if (
+      actor.animState === "run" ||
+      Boolean(actor.velocity && (actor.velocity.x * actor.velocity.x + actor.velocity.z * actor.velocity.z > 0.05))
+    ) {
+      semanticRole = "run"
+    } else {
+      semanticRole = "idle"
     }
-    // 4. Hit reaction
-    else if (actor.animState === "get_hit") {
-      actionToPlay = findAction(["Hit", "Hit Reaction", "get_hit"])
-    }
-    // 5. Locomotion / Moving
-    else if (actor.velocity && actor.velocity.lengthSq() > 0.05) {
-      actionToPlay = findAction(["Run", "Walk", "run"])
-    }
-    // 6. Default Idle
-    else {
-      actionToPlay = findAction(["Idle", "idle"])
+
+    // 2. Resolve animation clip from visual.animationMap, using aliases as fallback
+    let actionToPlay: THREE.AnimationAction | null = null
+    const mappedName = visual.animationMap[semanticRole]
+    if (mappedName && actions[mappedName]) {
+      actionToPlay = actions[mappedName]
+    } else {
+      const aliasMap: Record<BossSemanticRole, string[]> = {
+        death: ["Death", "Die", "death"],
+        smash: ["Smash", "Attack", "Melee Attack", "attack_melee"],
+        cast: ["Cast", "Spellcast", "cast"],
+        hit: ["Hit", "Hit Reaction", "get_hit"],
+        run: ["Run", "Walk", "run"],
+        idle: ["Idle", "idle"],
+      }
+      actionToPlay = findAction(aliasMap[semanticRole] || [mappedName])
     }
 
     // Ultimate fallback if requested clip name wasn't matched
     if (!actionToPlay) {
-      actionToPlay = findAction(["Idle", "idle"]) || (names.length > 0 ? actions[names[0]] : null)
+      actionToPlay =
+        actions[visual.animationMap.idle] ||
+        findAction(["Idle", "idle"]) ||
+        (names.length > 0 ? actions[names[0]] : null)
     }
 
-    if (actionToPlay) {
-      actionToPlay.reset().fadeIn(0.2).play()
-      return () => {
-        actionToPlay?.fadeOut(0.2)
-      }
+    if (!actionToPlay) return
+
+    // If the resolved action is already active and playing, do not interrupt/reset it
+    if (currentActionRef.current === actionToPlay && actionToPlay.isRunning()) {
+      return
     }
+
+    // 3. Configure playback policy strictly based on semantic role
+    switch (semanticRole) {
+      case "death":
+        actionToPlay.setLoop(THREE.LoopOnce, 1)
+        actionToPlay.clampWhenFinished = true
+        break
+      case "smash":
+      case "hit":
+        actionToPlay.setLoop(THREE.LoopOnce, 1)
+        actionToPlay.clampWhenFinished = false
+        break
+      case "cast":
+        // Rain of Fire channels 2.5s while Cast clip is 1.8s -> loop smoothly while casting
+        actionToPlay.setLoop(THREE.LoopRepeat, Infinity)
+        actionToPlay.clampWhenFinished = false
+        break
+      case "run":
+      case "idle":
+      default:
+        actionToPlay.setLoop(THREE.LoopRepeat, Infinity)
+        actionToPlay.clampWhenFinished = false
+        break
+    }
+
+    const prevAction = currentActionRef.current
+    if (prevAction && prevAction !== actionToPlay) {
+      prevAction.fadeOut(0.2)
+    }
+
+    actionToPlay.reset().fadeIn(0.2).play()
+    currentActionRef.current = actionToPlay
   }, [
     actions,
     names,
@@ -202,8 +249,8 @@ function GlbBossModel({
     actor.animState,
     actor.isCasting,
     actor.castName,
-    actor.velocity?.x,
-    actor.velocity?.z,
+    actor.animTimer,
+    visual.animationMap,
   ])
 
   if (!clonedScene) {

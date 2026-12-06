@@ -16,7 +16,7 @@ export interface ProjectileVfxConfig {
   trailColor: string
   trailCount: number
   pulseSpeed?: number
-  shape?: "orb" | "shadow_orb" | "holy_star" | "arrow"
+  shape?: "orb" | "shadow_orb" | "holy_star" | "arrow" | "lightning"
 }
 
 export interface ImpactVfxConfig {

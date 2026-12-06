@@ -4,6 +4,7 @@ import { VfxRegistry, resolveVfx } from "../registry"
 import abilitiesData from "../../combat/data/abilities.json"
 import { Projectile } from "../../combat/projectile"
 import { Actor } from "../../combat/actor"
+import { CombatSimulation } from "../../combat/simulation"
 import * as THREE from "three"
 
 describe("Semantic Spell VFX Architecture & Registry", () => {
@@ -56,6 +57,9 @@ describe("Semantic Spell VFX Architecture & Registry", () => {
       assert.ok(vfx.projectile)
       assert.equal(vfx.projectile.glowColor, "#38bdf8")
       assert.equal(vfx.projectile.pulseSpeed, 25)
+      assert.equal(vfx.projectile.shape, "lightning")
+      assert.ok(vfx.cast)
+      assert.equal(vfx.cast.glowColor, "#38bdf8")
     })
 
     it("resolves boss_rain_of_fire with red telegraph and falling meteor", () => {
@@ -127,6 +131,84 @@ describe("Semantic Spell VFX Architecture & Registry", () => {
       assert.equal(proj.vfxId, "mage_fireball")
       assert.equal(proj.speed, 25)
       assert.equal(proj.isDead, false)
+    })
+  })
+
+  describe("Casting VFX & Lifecycle State Integration", () => {
+    it("assigns and clears castVfxId on Actor during cast lifecycle", () => {
+      const actor = new Actor("caster_1", "Mage", "mage", "player", "damage", new THREE.Vector3(0, 0, 0))
+      assert.equal(actor.isCasting, false)
+      assert.equal(actor.castVfxId, undefined)
+
+      // Start cast
+      actor.startCastTimer("Fireball", 2.0, () => {}, "mage_fireball")
+      assert.equal(actor.isCasting, true)
+      assert.equal(actor.castName, "Fireball")
+      assert.equal(actor.castVfxId, "mage_fireball")
+
+      // Interrupt cast
+      actor.interruptCast()
+      assert.equal(actor.isCasting, false)
+      assert.equal(actor.castVfxId, undefined)
+
+      // Complete cast
+      let executed = false
+      actor.startCastTimer("Smite", 1.5, () => { executed = true }, "priest_smite")
+      assert.equal(actor.castVfxId, "priest_smite")
+
+      actor.update(1.6) // Elapses past 1.5s castTimeTotal
+      assert.equal(executed, true)
+      assert.equal(actor.isCasting, false)
+      assert.equal(actor.castVfxId, undefined)
+    })
+
+    it("verifies casting visual definitions across core spell catalog", () => {
+      const fireball = resolveVfx("mage_fireball")
+      assert.ok(fireball.cast)
+      assert.equal(fireball.cast.glowColor, "#f97316")
+
+      const smite = resolveVfx("priest_smite")
+      assert.ok(smite.cast)
+      assert.equal(smite.cast.glowColor, "#fbbf24")
+
+      const shadowBolt = resolveVfx("warlock_shadow_bolt")
+      assert.ok(shadowBolt.cast)
+      assert.equal(shadowBolt.cast.glowColor, "#9333ea")
+
+      const generic = resolveVfx("unknown_spell")
+      assert.ok(generic.cast)
+      assert.equal(generic.cast.glowColor, "#e2e8f0")
+    })
+  })
+
+  describe("Danger Zone Lifecycle & Culmination VFX", () => {
+    it("spawns danger zone without duplicate visual plane and spawns culmination burst on expiration", () => {
+      const sim = new CombatSimulation("Hero", "mage", "level-1")
+      const initialEffectsCount = sim.visualEffects.length
+
+      // Spawn danger zone (4m radius, 2.0s duration)
+      sim.spawnDangerZone(new THREE.Vector3(0, 0, 0), 4.0, 2.0, 50, sim.bossActor, "boss_rain_of_fire")
+
+      // Verify danger zone is tracked without polluting visualEffects with duplicate flat aoe
+      assert.equal(sim.dangerZones.length, 1)
+      assert.equal(sim.visualEffects.length, initialEffectsCount)
+
+      // Advance time before expiration (1.9s total)
+      sim.update(1.0)
+      sim.update(0.9)
+      assert.equal(sim.dangerZones.length, 1)
+      assert.equal(sim.visualEffects.length, initialEffectsCount)
+
+      // Advance time to expire danger zone (0.2s -> total 2.1s > 2.0s duration)
+      sim.update(0.2)
+      assert.equal(sim.dangerZones.length, 0) // Zone has expired
+
+      // Culmination impact burst spawned
+      const culminationEffect = sim.visualEffects.find(
+        (eff: any) => eff.vfxId === "boss_rain_of_fire" && eff.type === "damage_burst"
+      )
+      assert.ok(culminationEffect, "Expected culmination damage_burst effect was not spawned on zone expiration")
+      assert.equal(culminationEffect.size, 4.0)
     })
   })
 })

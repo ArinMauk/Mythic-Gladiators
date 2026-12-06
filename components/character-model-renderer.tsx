@@ -193,6 +193,7 @@ function GlbCharacterModel({
   }, [gltf.animations])
 
   const { actions, names } = useAnimations(sanitizedClips, group)
+  const currentActionRef = useRef<THREE.AnimationAction | null>(null)
 
   // Manage crossfading animation clips matching actor.animState
   useEffect(() => {
@@ -236,12 +237,30 @@ function GlbCharacterModel({
       }
     }
 
-    if (actionToPlay) {
-      actionToPlay.reset().fadeIn(0.2).play()
-      return () => {
-        actionToPlay?.fadeOut(0.2)
-      }
+    if (!actionToPlay) return
+
+    if (currentActionRef.current === actionToPlay && actionToPlay.isRunning()) {
+      return
     }
+
+    if (targetKey === "die") {
+      actionToPlay.setLoop(THREE.LoopOnce, 1)
+      actionToPlay.clampWhenFinished = true
+    } else if (targetKey === "get_hit" || targetKey === "attack_melee") {
+      actionToPlay.setLoop(THREE.LoopOnce, 1)
+      actionToPlay.clampWhenFinished = false
+    } else {
+      actionToPlay.setLoop(THREE.LoopRepeat, Infinity)
+      actionToPlay.clampWhenFinished = false
+    }
+
+    const prevAction = currentActionRef.current
+    if (prevAction && prevAction !== actionToPlay) {
+      prevAction.fadeOut(0.2)
+    }
+
+    actionToPlay.reset().fadeIn(0.2).play()
+    currentActionRef.current = actionToPlay
   }, [actions, names, actor.animState, visual.animationMap])
 
   if (!clonedScene) {

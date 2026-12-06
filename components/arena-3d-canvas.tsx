@@ -24,6 +24,11 @@ import { ArenaEnvironmentRenderer, ProceduralArenaFallback } from "./arena-envir
 import { VfxProjectileRenderer } from "./vfx/vfx-projectile-renderer";
 import { VfxImpactRenderer } from "./vfx/vfx-impact-renderer";
 import { VfxGroundTelegraph } from "./vfx/vfx-ground-telegraph";
+import { VfxCastingAura } from "./vfx/vfx-casting-aura";
+import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 
 interface Arena3DCanvasProps {
   simulation: CombatSimulation;
@@ -259,6 +264,11 @@ function ActorMesh({ actor, isTargeted, onSelect }: ActorMeshProps) {
         </mesh>
       )}
 
+      {/* 3D Casting Aura / Ground Magic Ring */}
+      {actor.isCasting && actor.health > 0 && (
+        <VfxCastingAura actor={actor} sizeMultiplier={sizeMultiplier} />
+      )}
+
       {/* Main Character / Boss Body (Rigged GLB or Fallback) */}
       <group ref={meshRef}>
         {actor.class === "boss" ? (
@@ -413,6 +423,49 @@ function ArenaWorld({
   );
 }
 
+// 8. Subtle Post-Processing Bloom Pass for Emissive Spells
+function SubtleBloomPass() {
+  const { gl, scene, camera, size } = useThree();
+
+  const composer = React.useMemo(() => {
+    const comp = new EffectComposer(gl);
+    const renderPass = new RenderPass(scene, camera);
+    comp.addPass(renderPass);
+
+    // Subtle bloom: threshold 0.85 ensures only bright emissive spell cores/auras bloom
+    const bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(size.width, size.height),
+      0.35, // strength
+      0.4,  // radius
+      0.85  // threshold
+    );
+    comp.addPass(bloomPass);
+
+    // OutputPass performs final tone mapping and color space conversion
+    const outputPass = new OutputPass();
+    comp.addPass(outputPass);
+
+    return comp;
+  }, [gl, scene, camera]);
+
+  useEffect(() => {
+    composer.setPixelRatio(gl.getPixelRatio());
+    composer.setSize(size.width, size.height);
+  }, [composer, size, gl]);
+
+  useEffect(() => {
+    return () => {
+      composer.dispose();
+    };
+  }, [composer]);
+
+  useFrame((_state, delta) => {
+    composer.render(delta);
+  }, 1);
+
+  return null;
+}
+
 // Main Canvas Wrapper
 export function Arena3DCanvas({ simulation, onSelectTarget }: Arena3DCanvasProps) {
   // High frequency 60 FPS update of simulation coordinates
@@ -491,6 +544,9 @@ export function Arena3DCanvas({ simulation, onSelectTarget }: Arena3DCanvasProps
       {simulation.floatingTexts.map((ft) => (
         <FloatingTextMesh key={ft.id} ft={ft} />
       ))}
+
+      {/* Post-Processing Subtle Bloom Pass */}
+      <SubtleBloomPass />
     </>
   );
 }
@@ -498,7 +554,15 @@ export function Arena3DCanvas({ simulation, onSelectTarget }: Arena3DCanvasProps
 export default function ArenaCanvasContainer(props: Arena3DCanvasProps) {
   return (
     <div className="w-full h-[550px] bg-zinc-950 relative overflow-hidden rounded-lg border border-border/80 shadow-2xl">
-      <Canvas shadows camera={{ fov: 45, near: 0.1, far: 1000 }}>
+      <Canvas
+        shadows
+        camera={{ fov: 45, near: 0.1, far: 1000 }}
+        gl={{
+          antialias: true,
+          toneMapping: THREE.ACESFilmicToneMapping,
+          toneMappingExposure: 1.05,
+        }}
+      >
         <Arena3DCanvas {...props} />
       </Canvas>
       {/* Camera Instructions Overlay */}

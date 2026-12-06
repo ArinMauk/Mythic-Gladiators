@@ -190,7 +190,6 @@ export class CombatSimulation {
       caster,
       vfxId
     });
-    this.spawnVisualEffect("aoe", position, undefined, "#ef4444", radius, duration, vfxId);
   }
 
   spawnFloatingText(text: string, position: THREE.Vector3, color: string, isCrit: boolean = false) {
@@ -242,11 +241,11 @@ export class CombatSimulation {
     this.projectiles = this.projectiles.filter((proj) => !proj.isDead);
 
     // 3. Update Danger Zones (tick damage)
+    const activeZones: DangerZone[] = [];
     this.dangerZones.forEach((zone) => {
       zone.elapsed += deltaTime;
       
       // Damage players inside the zone periodically (e.g. at 2s and at end of zone, or every tick)
-      // Let's deal a single burst of damage when the zone expires, or deal tick damage.
       // Tick damage: every 1 second.
       const previousSec = Math.floor(zone.elapsed - deltaTime);
       const currentSec = Math.floor(zone.elapsed);
@@ -265,8 +264,23 @@ export class CombatSimulation {
           }
         });
       }
+
+      if (zone.elapsed >= zone.duration) {
+        // Culmination impact VFX on meteor impact at ground
+        this.spawnVisualEffect(
+          "damage_burst",
+          zone.position,
+          undefined,
+          "#f97316",
+          zone.radius,
+          0.7,
+          zone.vfxId || "boss_rain_of_fire"
+        );
+      } else {
+        activeZones.push(zone);
+      }
     });
-    this.dangerZones = this.dangerZones.filter((zone) => zone.elapsed < zone.duration);
+    this.dangerZones = activeZones;
 
     // 4. Update Floating Texts
     this.floatingTexts.forEach((ft) => {

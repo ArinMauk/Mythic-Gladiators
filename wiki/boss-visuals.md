@@ -83,18 +83,25 @@ export interface BossVisualDefinition {
 
 ---
 
-## Animation State Mapping
+## Animation State Mapping & Playback Stability
 
 The `BossModelRenderer` listens directly to existing `Actor` state without adding a redundant presentation state machine:
 
-| CombatSimulation State | Animation Clip Played | Transition Details |
+| CombatSimulation State | Animation Clip Played | Transition & Loop Details |
 | :--- | :--- | :--- |
-| `actor.health <= 0` | `Death` | Crossfades in `0.2s`, plays death collapse in place |
-| `actor.isCasting` (`"Boss Smash"`) or `animState === "attack_melee"` | `Smash` | Two-handed heavy downward ground slam |
-| `actor.isCasting` (`"Rain of Fire"`) or `animState === "cast"` | `Cast` | Channeling spellcast animation with raised arms |
-| `actor.animState === "get_hit"` | `Hit` | Stagger impact reaction |
-| `actor.velocity.lengthSq() > 0.05` | `Run` | Heavy forward stride locomotion |
-| Default / Stationary | `Idle` | Breathing combat stance |
+| `actor.health <= 0` | `Death` | Crossfades in `0.2s`, `THREE.LoopOnce`, `clampWhenFinished = true`. Preserves collapsed corpse on arena floor without replaying. |
+| `actor.isCasting` (`"Boss Smash"`) or `animState === "attack_melee"` | `Smash` | Two-handed heavy downward ground slam; one-shot playback during melee strike. |
+| `actor.isCasting` (`"Rain of Fire"`) or `animState === "cast"` | `Cast` | Channeling spellcast animation with raised arms; loops during full cast timer. |
+| `actor.animState === "get_hit"` | `Hit` | Stagger impact reaction (`LoopOnce`). |
+| `actor.animState === "run"` or `velocity.lengthSq() > 0.05` | `Run` | Heavy forward stride locomotion (`LoopRepeat`). |
+| Default / Stationary | `Idle` | Breathing combat stance (`LoopRepeat`). |
+
+### Registry-Driven Semantic Resolution & Playback Stability
+To prevent micro-stuttering and ensure extensible model mapping:
+1. **Registry-Driven Mapping:** `GlbBossModel` maps authoritative simulation states to a semantic role (`death`, `smash`, `cast`, `hit`, `run`, `idle`), resolving the clip primarily through `visual.animationMap[semanticRole]`, falling back to aliases only if unmapped.
+2. **Semantic Playback Policies:** Loop behavior (`LoopOnce` vs `LoopRepeat`) is determined directly by the semantic role (e.g. Smash and Hit are always `LoopOnce`, Death clamps, Cast and Locomotion loop), eliminating ambiguity.
+3. **Action Deduping:** Maintains a `currentActionRef` tracking the currently playing `THREE.AnimationAction`, bypassing `.reset().play()` if the resolved clip is already active and running.
+4. **Decoupled Hooks:** Decouples re-render hooks from raw floating-point velocity components (`velocity.x`, `velocity.z`), preventing per-frame animation restarts.
 
 ---
 

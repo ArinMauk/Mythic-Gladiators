@@ -83,12 +83,17 @@ export abstract class Ability {
     const finalCooldown = caster.isNoCooldowns ? 0 : this.cooldown;
 
     if (finalCastTime > 0) {
-      caster.startCastTimer(this.name, finalCastTime, () => {
-        this.execute(caster, target, simulation);
-        if (finalCooldown > 0) {
-          caster.triggerCooldown(this.id, finalCooldown);
-        }
-      });
+      caster.startCastTimer(
+        this.name,
+        finalCastTime,
+        () => {
+          this.execute(caster, target, simulation);
+          if (finalCooldown > 0) {
+            caster.triggerCooldown(this.id, finalCooldown);
+          }
+        },
+        this.vfxId
+      );
     } else {
       this.execute(caster, target, simulation);
       if (finalCooldown > 0) {

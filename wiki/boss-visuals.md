@@ -96,11 +96,12 @@ The `BossModelRenderer` listens directly to existing `Actor` state without addin
 | `actor.animState === "run"` or `velocity.lengthSq() > 0.05` | `Run` | Heavy forward stride locomotion (`LoopRepeat`). |
 | Default / Stationary | `Idle` | Breathing combat stance (`LoopRepeat`). |
 
-### Playback Stability & Deduping
-To prevent micro-stuttering during combat movement, `GlbBossModel`:
-1. Maintains a `currentActionRef` tracking the currently playing `THREE.AnimationAction`.
-2. Bypasses `.reset().play()` if the resolved clip is already active and running, enabling uninterrupted locomotion loops.
-3. Decouples re-render hooks from raw floating-point velocity values (`velocity.x`, `velocity.z`), preventing per-frame animation restarts.
+### Registry-Driven Semantic Resolution & Playback Stability
+To prevent micro-stuttering and ensure extensible model mapping:
+1. **Registry-Driven Mapping:** `GlbBossModel` maps authoritative simulation states to a semantic role (`death`, `smash`, `cast`, `hit`, `run`, `idle`), resolving the clip primarily through `visual.animationMap[semanticRole]`, falling back to aliases only if unmapped.
+2. **Semantic Playback Policies:** Loop behavior (`LoopOnce` vs `LoopRepeat`) is determined directly by the semantic role (e.g. Smash and Hit are always `LoopOnce`, Death clamps, Cast and Locomotion loop), eliminating ambiguity.
+3. **Action Deduping:** Maintains a `currentActionRef` tracking the currently playing `THREE.AnimationAction`, bypassing `.reset().play()` if the resolved clip is already active and running.
+4. **Decoupled Hooks:** Decouples re-render hooks from raw floating-point velocity components (`velocity.x`, `velocity.z`), preventing per-frame animation restarts.
 
 ---
 

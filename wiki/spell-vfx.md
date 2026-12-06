@@ -48,16 +48,17 @@ To maintain combat clarity during busy 4-player encounters, spells adhere to con
 
 ## Core Components (`components/vfx/`)
 
-### 1. `VfxProjectileRenderer`
+### 1. `VfxProjectileRenderer` & `LightningArc`
 * Renders 3D spell projectiles in flight.
-* **Trajectory Alignment:** Uses `groupRef.current.lookAt(proj.target.position)` to orient the projectile along its flight velocity.
+* **Trajectory & Velocity Alignment:** Tracks actual recent coordinate changes (`proj.position - previousPosition`) to orient the projectile and its trailing wake strictly behind the physical movement vector rather than just pointing away from the target.
+* **Procedural `LightningArc`:** For `shaman_lightning`, generates high-frequency procedural line segments (`BufferGeometry.setFromPoints`) with an intense white/cyan core and secondary electric branches traveling along the projectile wake.
 * **Shape Variations:**
   - `holy_star`: Octahedron with continuous spin on $Z$.
   - `shadow_orb`: Dodecahedron with chaotic multi-axis swirl.
-  - `lightning`: High-speed electric spindle with erratic twitch rotation.
+  - `lightning`: High-speed electric spindle with procedural crackling `LightningArc`.
   - `arrow`: Tapered cone and shaft aligned with flight vector.
   - `orb`: Stylized low-poly emissive sphere.
-* **Trailing Wake:** Emits trailing motes oriented opposite the movement vector with high-frequency electric branching jitter for lightning.
+* **Trailing Wake:** Emits trailing motes along the motion vector (`+Z` relative to velocity) with high-frequency electric branching jitter for lightning.
 
 ### 2. `VfxCastingAura`
 * Renders a 3D ground magic circle underneath any casting character or boss when `actor.isCasting` is active.
@@ -80,16 +81,26 @@ To maintain combat clarity during busy 4-player encounters, spells adhere to con
 
 ---
 
-## Post-Processing & Presentation (`SubtleBloomPass`)
+## Post-Processing & Presentation (`SubtleBloomPass` & `OutputPass`)
 
 The 3D arena integrates a custom, lightweight post-processing pass directly in Three.js / React Three Fiber:
 
-* **ACES Filmic Tone Mapping:** Applied via `<Canvas gl={{ toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }} />` to prevent blown-out highlights while preserving high color saturation on emissive spell cores.
+* **Official Output Pipeline:**
+  ```text
+  RenderPass
+     ↓
+  UnrealBloomPass
+     ↓
+  OutputPass (final tone mapping & color space conversion)
+     ↓
+  screen
+  ```
+* **ACES Filmic Tone Mapping & Color Space:** Applied through `OutputPass` honoring `<Canvas gl={{ toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.05 }} />` to prevent blown-out highlights while preserving high color saturation on emissive spell cores.
 * **Subtle UnrealBloomPass:**
   - **Threshold (`0.85`):** Excludes standard environment diffuse meshes, ensuring only intensely emissive spell cores, motes, and casting runes bloom.
   - **Strength (`0.35`):** Soft, restrained glow that enhances magical luminescence without blinding combat readability.
   - **Radius (`0.40`):** Tight bloom aura around projectiles and impacts.
-* **Lifecycle Discipline:** Disposes `EffectComposer` upon unmount and resizes synchronously with Canvas dimensions.
+* **Lifecycle Discipline:** Disposes `EffectComposer` upon unmount and resizes synchronously with Canvas dimensions and device pixel ratio.
 
 ---
 

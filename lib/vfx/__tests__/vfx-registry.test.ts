@@ -56,6 +56,9 @@ describe("Semantic Spell VFX Architecture & Registry", () => {
       assert.ok(vfx.projectile)
       assert.equal(vfx.projectile.glowColor, "#38bdf8")
       assert.equal(vfx.projectile.pulseSpeed, 25)
+      assert.equal(vfx.projectile.shape, "lightning")
+      assert.ok(vfx.cast)
+      assert.equal(vfx.cast.glowColor, "#38bdf8")
     })
 
     it("resolves boss_rain_of_fire with red telegraph and falling meteor", () => {

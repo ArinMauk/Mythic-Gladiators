@@ -40,6 +40,10 @@ export function VfxProjectileRenderer({ proj }: VfxProjectileRendererProps) {
     if (!groupRef.current) return
     groupRef.current.position.copy(proj.position)
 
+    if (proj.target && proj.target.position) {
+      groupRef.current.lookAt(proj.target.position)
+    }
+
     const t = state.clock.getElapsedTime()
     const pulseSpeed = pConf.pulseSpeed || 14
     const pulse = 1 + Math.sin(t * pulseSpeed) * 0.15
@@ -54,10 +58,15 @@ export function VfxProjectileRenderer({ proj }: VfxProjectileRendererProps) {
       coreRef.current.rotation.y = t * 8
     } else if (pConf.shape === "holy_star" && coreRef.current) {
       coreRef.current.rotation.z = t * 4
+    } else if (pConf.shape === "lightning" && coreRef.current) {
+      // Rapid electric spindle spin and jagged twitch
+      coreRef.current.rotation.z = t * 30
+      coreRef.current.rotation.x = Math.sin(t * 40) * 0.3
     }
 
     // Update trailing embers/motes behind the projectile's movement vector
     if (trailGroupRef.current && proj.target) {
+      const isLightning = pConf.shape === "lightning"
       const toTarget = new THREE.Vector3()
         .subVectors(proj.target.position, proj.position)
         .normalize()
@@ -66,11 +75,14 @@ export function VfxProjectileRenderer({ proj }: VfxProjectileRendererProps) {
       trailGroupRef.current.children.forEach((child, idx) => {
         const offset = trailOffsets[idx]
         if (!offset) return
-        const jitter = Math.sin(t * 15 + offset.phase) * 0.08
+        const jitter = isLightning
+          ? (Math.sin(t * 40 + offset.phase) + Math.cos(t * 30 + idx)) * 0.14
+          : Math.sin(t * 15 + offset.phase) * 0.08
+
         child.position.set(
           toTarget.x * offset.dist + jitter,
           toTarget.y * offset.dist + jitter,
-          toTarget.z * offset.dist + jitter
+          toTarget.z * offset.dist + (isLightning ? jitter * 1.5 : jitter)
         )
       })
     }
@@ -84,6 +96,10 @@ export function VfxProjectileRenderer({ proj }: VfxProjectileRendererProps) {
           <octahedronGeometry args={[pConf.coreSize * 1.1, 0]} />
         ) : pConf.shape === "shadow_orb" ? (
           <dodecahedronGeometry args={[pConf.coreSize, 0]} />
+        ) : pConf.shape === "lightning" ? (
+          <octahedronGeometry args={[pConf.coreSize * 1.25, 0]} />
+        ) : pConf.shape === "arrow" ? (
+          <coneGeometry args={[pConf.coreSize * 0.5, pConf.coreSize * 2.0, 8]} />
         ) : (
           <sphereGeometry args={[pConf.coreSize, 16, 16]} />
         )}
@@ -92,7 +108,11 @@ export function VfxProjectileRenderer({ proj }: VfxProjectileRendererProps) {
 
       {/* 2. Soft Outer Glowing Aura */}
       <mesh ref={glowRef}>
-        <sphereGeometry args={[pConf.glowSize, 16, 16]} />
+        {pConf.shape === "lightning" ? (
+          <sphereGeometry args={[pConf.glowSize, 12, 12]} />
+        ) : (
+          <sphereGeometry args={[pConf.glowSize, 16, 16]} />
+        )}
         <meshBasicMaterial
           color={pConf.glowColor}
           transparent

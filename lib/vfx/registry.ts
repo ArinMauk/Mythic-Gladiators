@@ -112,15 +112,15 @@ vfxRegistry.set("shaman_lightning", {
     coreSize: 0.18,
     glowSize: 0.38,
     trailColor: "#0284c7",
-    trailCount: 4,
+    trailCount: 6,
     pulseSpeed: 25,
-    shape: "orb",
+    shape: "lightning",
   },
   impact: {
     ringColor: "#38bdf8",
     ringRadius: 1.4,
     burstColor: "#0284c7",
-    particleCount: 10,
+    particleCount: 12,
     duration: 0.35,
   },
   cast: {

@@ -71,6 +71,14 @@ export function VfxImpactRenderer({ effect }: VfxImpactRendererProps) {
         if (effect.vfxId === "priest_heal") {
           // Healing motes gently rise upward
           child.position.set(dir.x * 0.6, progress * 2.2, dir.z * 0.6)
+        } else if (effect.vfxId === "shaman_lightning") {
+          // Electric discharge sparks jittering outwards
+          const electricJitter = Math.sin(progress * 30 + idx * 4) * 0.12
+          child.position.set(
+            dir.x * dist + electricJitter,
+            dir.y * dist + 0.2 + electricJitter,
+            dir.z * dist + electricJitter
+          )
         } else if (iConf.hasGroundDebris) {
           // Dust shockwave stays low to ground
           child.position.set(dir.x * dist, Math.max(dir.y * dist * 0.3, 0.05), dir.z * dist)

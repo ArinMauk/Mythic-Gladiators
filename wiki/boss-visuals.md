@@ -83,18 +83,24 @@ export interface BossVisualDefinition {
 
 ---
 
-## Animation State Mapping
+## Animation State Mapping & Playback Stability
 
 The `BossModelRenderer` listens directly to existing `Actor` state without adding a redundant presentation state machine:
 
-| CombatSimulation State | Animation Clip Played | Transition Details |
+| CombatSimulation State | Animation Clip Played | Transition & Loop Details |
 | :--- | :--- | :--- |
-| `actor.health <= 0` | `Death` | Crossfades in `0.2s`, plays death collapse in place |
-| `actor.isCasting` (`"Boss Smash"`) or `animState === "attack_melee"` | `Smash` | Two-handed heavy downward ground slam |
-| `actor.isCasting` (`"Rain of Fire"`) or `animState === "cast"` | `Cast` | Channeling spellcast animation with raised arms |
-| `actor.animState === "get_hit"` | `Hit` | Stagger impact reaction |
-| `actor.velocity.lengthSq() > 0.05` | `Run` | Heavy forward stride locomotion |
-| Default / Stationary | `Idle` | Breathing combat stance |
+| `actor.health <= 0` | `Death` | Crossfades in `0.2s`, `THREE.LoopOnce`, `clampWhenFinished = true`. Preserves collapsed corpse on arena floor without replaying. |
+| `actor.isCasting` (`"Boss Smash"`) or `animState === "attack_melee"` | `Smash` | Two-handed heavy downward ground slam; one-shot playback during melee strike. |
+| `actor.isCasting` (`"Rain of Fire"`) or `animState === "cast"` | `Cast` | Channeling spellcast animation with raised arms; loops during full cast timer. |
+| `actor.animState === "get_hit"` | `Hit` | Stagger impact reaction (`LoopOnce`). |
+| `actor.animState === "run"` or `velocity.lengthSq() > 0.05` | `Run` | Heavy forward stride locomotion (`LoopRepeat`). |
+| Default / Stationary | `Idle` | Breathing combat stance (`LoopRepeat`). |
+
+### Playback Stability & Deduping
+To prevent micro-stuttering during combat movement, `GlbBossModel`:
+1. Maintains a `currentActionRef` tracking the currently playing `THREE.AnimationAction`.
+2. Bypasses `.reset().play()` if the resolved clip is already active and running, enabling uninterrupted locomotion loops.
+3. Decouples re-render hooks from raw floating-point velocity values (`velocity.x`, `velocity.z`), preventing per-frame animation restarts.
 
 ---
 

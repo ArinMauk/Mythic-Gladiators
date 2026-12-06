@@ -28,6 +28,7 @@ import { VfxCastingAura } from "./vfx/vfx-casting-aura";
 import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 
 interface Arena3DCanvasProps {
   simulation: CombatSimulation;
@@ -439,12 +440,18 @@ function SubtleBloomPass() {
       0.85  // threshold
     );
     comp.addPass(bloomPass);
+
+    // OutputPass performs final tone mapping and color space conversion
+    const outputPass = new OutputPass();
+    comp.addPass(outputPass);
+
     return comp;
   }, [gl, scene, camera]);
 
   useEffect(() => {
+    composer.setPixelRatio(gl.getPixelRatio());
     composer.setSize(size.width, size.height);
-  }, [composer, size]);
+  }, [composer, size, gl]);
 
   useEffect(() => {
     return () => {
@@ -452,8 +459,8 @@ function SubtleBloomPass() {
     };
   }, [composer]);
 
-  useFrame(() => {
-    composer.render();
+  useFrame((_state, delta) => {
+    composer.render(delta);
   }, 1);
 
   return null;

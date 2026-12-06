@@ -134,6 +134,7 @@ function GlbBossModel({
   }, [gltf.animations])
 
   const { actions, names } = useAnimations(sanitizedClips, group)
+  const currentActionRef = useRef<THREE.AnimationAction | null>(null)
 
   // Map boss combat state to corresponding skeletal animation action
   useEffect(() => {
@@ -152,9 +153,13 @@ function GlbBossModel({
     }
 
     let actionToPlay: THREE.AnimationAction | null = null
+    const isDead = actor.health <= 0
+    const isMoving =
+      actor.animState === "run" ||
+      Boolean(actor.velocity && (actor.velocity.x * actor.velocity.x + actor.velocity.z * actor.velocity.z > 0.05))
 
     // 1. Death state
-    if (actor.health <= 0) {
+    if (isDead) {
       actionToPlay = findAction(["Death", "Die", "death"])
     }
     // 2. Smash attack execution or windup
@@ -176,7 +181,7 @@ function GlbBossModel({
       actionToPlay = findAction(["Hit", "Hit Reaction", "get_hit"])
     }
     // 5. Locomotion / Moving
-    else if (actor.velocity && actor.velocity.lengthSq() > 0.05) {
+    else if (isMoving) {
       actionToPlay = findAction(["Run", "Walk", "run"])
     }
     // 6. Default Idle
@@ -189,12 +194,35 @@ function GlbBossModel({
       actionToPlay = findAction(["Idle", "idle"]) || (names.length > 0 ? actions[names[0]] : null)
     }
 
-    if (actionToPlay) {
-      actionToPlay.reset().fadeIn(0.2).play()
-      return () => {
-        actionToPlay?.fadeOut(0.2)
-      }
+    if (!actionToPlay) return
+
+    // If the resolved action is already active and playing, do not interrupt/reset it
+    if (currentActionRef.current === actionToPlay && actionToPlay.isRunning()) {
+      return
     }
+
+    // Configure one-shot vs looping playback
+    if (isDead) {
+      actionToPlay.setLoop(THREE.LoopOnce, 1)
+      actionToPlay.clampWhenFinished = true
+    } else if (actor.animState === "get_hit") {
+      actionToPlay.setLoop(THREE.LoopOnce, 1)
+      actionToPlay.clampWhenFinished = false
+    } else if (actor.animState === "attack_melee" && !actor.isCasting) {
+      actionToPlay.setLoop(THREE.LoopOnce, 1)
+      actionToPlay.clampWhenFinished = false
+    } else {
+      actionToPlay.setLoop(THREE.LoopRepeat, Infinity)
+      actionToPlay.clampWhenFinished = false
+    }
+
+    const prevAction = currentActionRef.current
+    if (prevAction && prevAction !== actionToPlay) {
+      prevAction.fadeOut(0.2)
+    }
+
+    actionToPlay.reset().fadeIn(0.2).play()
+    currentActionRef.current = actionToPlay
   }, [
     actions,
     names,
@@ -202,8 +230,7 @@ function GlbBossModel({
     actor.animState,
     actor.isCasting,
     actor.castName,
-    actor.velocity?.x,
-    actor.velocity?.z,
+    actor.animTimer,
   ])
 
   if (!clonedScene) {

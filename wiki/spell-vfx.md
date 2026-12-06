@@ -58,7 +58,7 @@ To maintain combat clarity during busy 4-player encounters, spells adhere to con
   - `lightning`: High-speed electric spindle with procedural crackling `LightningArc`.
   - `arrow`: Tapered cone and shaft aligned with flight vector.
   - `orb`: Stylized low-poly emissive sphere.
-* **Trailing Wake:** Emits trailing motes along the motion vector (`+Z` relative to velocity) with high-frequency electric branching jitter for lightning.
+* **Trailing Wake:** Emits trailing motes along the local `-Z` axis (behind the forward-oriented velocity vector) with high-frequency electric branching jitter for lightning.
 
 ### 2. `VfxCastingAura`
 * Renders a 3D ground magic circle underneath any casting character or boss when `actor.isCasting` is active.

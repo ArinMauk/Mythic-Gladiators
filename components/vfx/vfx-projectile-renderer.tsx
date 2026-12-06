@@ -91,8 +91,8 @@ export function VfxProjectileRenderer({ proj }: VfxProjectileRendererProps) {
           : Math.cos(t * 15 + offset.phase) * 0.08
         const jitterZ = isLightning ? Math.sin(t * 30 + idx) * 0.08 : 0
 
-        // Trail extends along local +Z directly behind the projectile's motion vector
-        child.position.set(jitterX, jitterY, offset.dist + jitterZ)
+        // Trail extends along local -Z directly behind the projectile's motion vector
+        child.position.set(jitterX, jitterY, -offset.dist + jitterZ)
       })
     }
   })
